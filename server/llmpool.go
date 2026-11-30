@@ -1,13 +1,13 @@
 package server
 
 import (
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 	"log"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/llmpool"
 	"github.com/Autumn-27/norma/llm"
 )
 

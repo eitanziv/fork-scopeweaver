@@ -174,7 +174,7 @@ La verificación con pruebas primero compiló y produjo **8 fallos de aserción 
 | Escenarios guardados de herramientas públicas | S11: pasaron los 10 casos de callback del agente principal/planificador; S12: pasaron genealogía histórica, procedencia de fuentes y rechazo de padres no relacionados/indirectos; S3: pasaron rechazo de kind inválido/summary en blanco, errores parciales y vinculación de origen omitida/vacía/null |
 | `go build ./...`, `go vet ./...`, espacios del diff | Pasaron |
 
-`TestStockMetadataRuntimePostgres` y `TestEngineTerminalProofPersistsAuthenticReceipt` exigen un `ARTEX_TEST_DSN` desechable explícito que seleccione `scopeweaver_test_*`. El rol de prueba propietario de la base puede tener **NOCREATEDB**, igual que en `make test-db`. Cada caso crea su propio esquema `stock_*` y fija el `search_path` de cada conexión del pool exclusivamente a ese esquema, conservando la base seleccionada y las demás opciones de conexión. Las pruebas cierran los almacenes antes de eliminar solo su esquema propio con `CASCADE`; se notifican errores de limpieza, pero eliminar el esquema no detecta por sí mismo conexiones inactivas filtradas. `TestStockFixtureIsolationAndCleanup` comprueba varias conexiones del pool, invisibilidad/preservación de tablas padre y eliminación de esquema. Reproduce el aislamiento con `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2`. Los privilegios y el esquema de la BD de producción no cambian. Esta reparación de los casos sustituye el requisito anterior de base hija/CREATE DATABASE.
+`TestStockMetadataRuntimePostgres` y `TestEngineTerminalProofPersistsAuthenticReceipt` exigen un `SCOPEWEAVER_TEST_DSN` desechable explícito que seleccione `scopeweaver_test_*`. El rol de prueba propietario de la base puede tener **NOCREATEDB**, igual que en `make test-db`. Cada caso crea su propio esquema `stock_*` y fija el `search_path` de cada conexión del pool exclusivamente a ese esquema, conservando la base seleccionada y las demás opciones de conexión. Las pruebas cierran los almacenes antes de eliminar solo su esquema propio con `CASCADE`; se notifican errores de limpieza, pero eliminar el esquema no detecta por sí mismo conexiones inactivas filtradas. `TestStockFixtureIsolationAndCleanup` comprueba varias conexiones del pool, invisibilidad/preservación de tablas padre y eliminación de esquema. Reproduce el aislamiento con `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2`. Los privilegios y el esquema de la BD de producción no cambian. Esta reparación de los casos sustituye el requisito anterior de base hija/CREATE DATABASE.
 
 El primer intento del arnés S3 falló al preparar una pista con estado inválido `open`; se corrigió el caso al estado existente `active`, sin cambiar producto ni aserciones, antes de la repetición satisfactoria. La preparación final de S7 también pasó dos veces después de que otras pruebas poblaran la base padre. Estas comprobaciones establecen el comportamiento del contrato y la compatibilidad, no la causa del duplicado/timeout anterior de Flash en vivo. Siguen pendientes en esta rama `go test ./...` completo, las comprobaciones de frontend/navegador y los siete trabajos CI obligatorios del candidato exacto; no se afirma integración ni lanzamiento.
 
@@ -318,17 +318,17 @@ Sin llamadas de nube de pago, escaneos externos, notificaciones reales, publicac
 ## Ejecutar pruebas con base de datos
 
 Las suites `db`, `server` y `agent` necesitan PostgreSQL. Resuelven su
-cadena de conexión **solo** desde la variable de entorno `ARTEX_TEST_DSN` y
-nunca usan como alternativa el DSN de la aplicación (`ARTEX_PG_DSN` /
+cadena de conexión **solo** desde la variable de entorno `SCOPEWEAVER_TEST_DSN` y
+nunca usan como alternativa el DSN de la aplicación (`SCOPEWEAVER_PG_DSN` /
 `config.json`). Es intencionado: evita que `go test` modifique la base de datos
 activa/de producción de la aplicación.
 
-- **Sin `ARTEX_TEST_DSN`** → se omiten todas las pruebas con BD. No se toca ninguna base
+- **Sin `SCOPEWEAVER_TEST_DSN`** → se omiten todas las pruebas con BD. No se toca ninguna base
   de datos.
-- **`ARTEX_TEST_DSN` con BD desechable** → las suites se ejecutan contra ella.
-- **`ARTEX_TEST_DSN` resuelve a la misma BD que la aplicación** (mismo host,
+- **`SCOPEWEAVER_TEST_DSN` con BD desechable** → las suites se ejecutan contra ella.
+- **`SCOPEWEAVER_TEST_DSN` resuelve a la misma BD que la aplicación** (mismo host,
   puerto y nombre) → la ejecución falla inmediatamente con
-  `refusing to run tests against the live database; point ARTEX_TEST_DSN at a
+  `refusing to run tests against the live database; point SCOPEWEAVER_TEST_DSN at a
   throwaway DB`, antes de que se conecte ninguna prueba.
 
 La forma más sencilla de ejecutarlas es:
@@ -339,17 +339,17 @@ make test-db
 
 `make test-db` (mediante `scripts/test-db.sh`) crea una BD desechable llamada
 `scopeweaver_test_<pid>` propiedad del rol `sw_user_test`, dirige
-`ARTEX_TEST_DSN` a ella, ejecuta `go test ./db/ ./server/ ./agent/ -count=1` y
+`SCOPEWEAVER_TEST_DSN` a ella, ejecuta `go test ./db/ ./server/ ./agent/ -count=1` y
 elimina la BD al salir, incluso si fallan las pruebas. Sustituye `TEST_DB_ROLE`,
 `TEST_DB_HOST` o `TEST_DB_NAME` según tu PostgreSQL local. El nombre de BD
 debe empezar por `scopeweaver_test_` (o `scopeweaver_adapter_` para la
 prueba E2E del adaptador de agentes).
 
-Para ejecutar un subconjunto contra una BD gestionada por ti, exporta `ARTEX_TEST_DSN`
+Para ejecutar un subconjunto contra una BD gestionada por ti, exporta `SCOPEWEAVER_TEST_DSN`
 y llama directamente a `go test`:
 
 ```bash
-export ARTEX_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
+export SCOPEWEAVER_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
 go test ./server/ -run TestSomething -count=1
 ```
 

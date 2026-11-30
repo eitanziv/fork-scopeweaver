@@ -40,7 +40,7 @@
 | TypeScript 與正式建置 | 通過 | `npx tsc --noEmit`, `npm run build` |
 | 新增前端模組的 Biome | 通過 | `biome check`, 三個新模組 |
 
-重現自動檢查時，將 `ARTEX_PG_DSN` 設為獨立可拋棄資料庫，絕不用正式資料庫：
+重現自動檢查時，將 `SCOPEWEAVER_PG_DSN` 設為獨立可拋棄資料庫，絕不用正式資料庫：
 
 
 

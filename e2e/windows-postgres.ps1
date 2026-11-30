@@ -108,7 +108,7 @@ try {
     Write-Host "Using native $version"
     $pgCtl = Join-Path $pgBin 'pg_ctl.exe'
     $binary = Join-Path $package 'scopeweaver.exe'
-    [void](Invoke-Checked 'go' @('build', '-tags', 'embedui', '-o', $binary, './cmd/artex') @{} 180000)
+    [void](Invoke-Checked 'go' @('build', '-tags', 'embedui', '-o', $binary, './cmd/scopeweaver') @{} 180000)
     $passwordFile = Join-Path $scratch 'init-password'
     Set-Content $passwordFile $password -Encoding ascii
     [void](Invoke-Checked (Join-Path $pgBin 'initdb.exe') @('-D', $cluster, '--username', $dbUser, '--pwfile', $passwordFile, '--auth=scram-sha-256', '--encoding=UTF8', '--no-locale', '--no-instructions'))

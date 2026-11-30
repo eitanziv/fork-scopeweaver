@@ -48,12 +48,12 @@ Coinciden con los trabajos CI de [.github/workflows/ci.yml](.github/workflows/ci
 
 
 # backend database-backed suites (db, server, agent): against a throwaway database
-# that is created and dropped for you. They require ARTEX_TEST_DSN and skip (never
+# that is created and dropped for you. They require SCOPEWEAVER_TEST_DSN and skip (never
 # fall back to the live DSN) without it — see docs/VERIFICATION.md.
 make test-db
 
-# backend: every Go package (set ARTEX_TEST_DSN to a disposable scopeweaver_test_* database)
-ARTEX_TEST_DSN=postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable go test ./... -count=1
+# backend: every Go package (set SCOPEWEAVER_TEST_DSN to a disposable scopeweaver_test_* database)
+SCOPEWEAVER_TEST_DSN=postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable go test ./... -count=1
 
 # frontend
 cd web && npm ci && npm test && npm run build:static
@@ -69,7 +69,7 @@ tras integrar. Para ejecutarla localmente contra un servidor activo y una base n
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium
-SCOPEWEAVER_URL=http://127.0.0.1:8787 ARTEX_PG_DSN=postgres://.../scopeweaver_test_e2e \
+SCOPEWEAVER_URL=http://127.0.0.1:8787 SCOPEWEAVER_PG_DSN=postgres://.../scopeweaver_test_e2e \
   SCOPEWEAVER_BINARY=/absolute/path/to/scopeweaver npm run smoke
 ```
 

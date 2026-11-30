@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/dbtest"
-	"github.com/Autumn-27/artex/selfupdate"
+	"github.com/cskwork/scopeweaver/internal/dbtest"
+	"github.com/cskwork/scopeweaver/selfupdate"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/cskwork/scopeweaver/agent"
 )
 
 func TestMain(m *testing.M) {
@@ -48,7 +48,7 @@ func TestDatabaseSuiteOwnsSharedLock(t *testing.T) {
 	}
 	if acquired {
 		_, _ = c.ExecContext(t.Context(), "SELECT pg_advisory_unlock($1)", int64(7337741002))
-		t.Fatal("cmd/artex suite does not hold the shared database advisory lock")
+		t.Fatal("cmd/scopeweaver suite does not hold the shared database advisory lock")
 	}
 }
 
@@ -121,11 +121,11 @@ func TestMainServeFailureRunsShutdown(t *testing.T) {
 	if os.Getenv("SCOPEWEAVER_TEST_SERVE_FAILURE_CHILD") == "1" {
 		// The child starts with an empty config and validates the test DSN before
 		// making it the application's DSN, preserving dbtest's live-DB guard.
-		if err := os.Setenv("ARTEX_PG_DSN", dbtest.DSN(t)); err != nil {
+		if err := os.Setenv("SCOPEWEAVER_PG_DSN", dbtest.DSN(t)); err != nil {
 			t.Fatal(err)
 		}
-		flag.CommandLine = flag.NewFlagSet("artex", flag.ExitOnError)
-		os.Args = []string{"artex", "-addr", os.Getenv("SCOPEWEAVER_TEST_OCCUPIED_ADDR"), "-data", "data", "-proxy", ""}
+		flag.CommandLine = flag.NewFlagSet("scopeweaver", flag.ExitOnError)
+		os.Args = []string{"scopeweaver", "-addr", os.Getenv("SCOPEWEAVER_TEST_OCCUPIED_ADDR"), "-data", "data", "-proxy", ""}
 		os.Exit(run())
 	}
 	dsn := dbtest.DSN(t)
@@ -150,7 +150,7 @@ func TestMainServeFailureRunsShutdown(t *testing.T) {
 		}
 		cmd.Env = append(cmd.Env, entry)
 	}
-	cmd.Env = append(cmd.Env, "ARTEX_TEST_DSN="+dsn, "ARTEX_CONFIG="+filepath.Join(cmd.Dir, "config.json"), "ARTEX_SELFUPDATE_SMOKE=1", "SCOPEWEAVER_TEST_SERVE_FAILURE_CHILD=1", "SCOPEWEAVER_TEST_OCCUPIED_ADDR="+listener.Addr().String())
+	cmd.Env = append(cmd.Env, "SCOPEWEAVER_TEST_DSN="+dsn, "SCOPEWEAVER_CONFIG="+filepath.Join(cmd.Dir, "config.json"), "SCOPEWEAVER_SELFUPDATE_SMOKE=1", "SCOPEWEAVER_TEST_SERVE_FAILURE_CHILD=1", "SCOPEWEAVER_TEST_OCCUPIED_ADDR="+listener.Addr().String())
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 {

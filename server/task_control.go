@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 	"log"
 	"net/http"
 	"strings"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/db"
 )
 
 const maxBatchControlIDs = 100

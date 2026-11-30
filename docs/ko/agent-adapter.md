@@ -107,8 +107,8 @@ npm run check
 
 ```sh
 SCOPEWEAVER_ADAPTER_E2E=1 \
-ARTEX_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
+SCOPEWEAVER_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
 go test ./server -run '^TestAgentAdapterE2E$' -count=1 -v
 ```
 
-테스트 본문은 `SCOPEWEAVER_ADAPTER_E2E=1`이 아니면 건너뜁니다. 실행을 켜도 `ARTEX_TEST_DSN`이 없거나 공백이면 건너뜁니다. 건너뛴 결과는 E2E 검증 근거가 아닙니다. 패키지의 DB 보호 검사는 테스트 실행 전에 설정된 실제 애플리케이션 DB와 일치하는 DSN을 거부합니다. 실행을 명시하고 DB를 설정한 경우에는 잘못된 DSN, `scopeweaver_adapter_*` 밖의 DB 이름, 연결할 수 없는 PostgreSQL로 인해 실패합니다. 하네스는 모의 객체로 대체하지 않습니다. GitHub Actions도 전용 일회용 PostgreSQL 서비스에서 같은 검사를 반복합니다. MCP 프로토콜 테스트는 공통 인터페이스와의 호환성을 입증하며, 유료 Claude·Codex·Pi 모델 세션을 실행했다는 주장은 아닙니다.
+테스트 본문은 `SCOPEWEAVER_ADAPTER_E2E=1`이 아니면 건너뜁니다. 실행을 켜도 `SCOPEWEAVER_TEST_DSN`이 없거나 공백이면 건너뜁니다. 건너뛴 결과는 E2E 검증 근거가 아닙니다. 패키지의 DB 보호 검사는 테스트 실행 전에 설정된 실제 애플리케이션 DB와 일치하는 DSN을 거부합니다. 실행을 명시하고 DB를 설정한 경우에는 잘못된 DSN, `scopeweaver_adapter_*` 밖의 DB 이름, 연결할 수 없는 PostgreSQL로 인해 실패합니다. 하네스는 모의 객체로 대체하지 않습니다. GitHub Actions도 전용 일회용 PostgreSQL 서비스에서 같은 검사를 반복합니다. MCP 프로토콜 테스트는 공통 인터페이스와의 호환성을 입증하며, 유료 Claude·Codex·Pi 모델 세션을 실행했다는 주장은 아닙니다.

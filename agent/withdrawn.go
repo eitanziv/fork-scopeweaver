@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/locale"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

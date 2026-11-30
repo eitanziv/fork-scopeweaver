@@ -4,20 +4,20 @@
 # The default mode builds one target and embeds the already-exported frontend.
 # `./build.sh --release` builds and packages all supported desktop/server targets.
 #
-# Environment variables:
-#   ARTEX_TARGET_OS=linux             One target OS in single-target mode.
-#   ARTEX_TARGET_ARCH=amd64           One target arch in single-target mode.
-#   ARTEX_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
-#   ARTEX_BUILD_VERSION=v0.3.3        Version embedded in the binary and archive name.
-#   ARTEX_OUTPUT=/path/to/scopeweaver       Explicit binary path in single-target mode.
-#   ARTEX_OUTPUT_DIR=dist             Directory for default binary paths.
-#   ARTEX_PACKAGE=1                   Create a zip archive for each target.
-#   ARTEX_PACKAGE_DIR=dist            Directory for release archives.
-#   ARTEX_COMPRESS=off                UPX mode: off, auto, or required.
-#   ARTEX_UPX_ARGS="--best --lzma"    Arguments passed to UPX.
-#   ARTEX_SKIP_FRONTEND=1             Reuse server/webui/dist (for CI artifact builds).
-#   ARTEX_SKIP_NPM_CI=1               Skip npm ci while rebuilding the frontend.
-#   ARTEX_GOSUMDB=sum.golang.org      Go checksum database.
+# Environment variables (legacy ARTEX_* equivalents remain supported):
+#   SCOPEWEAVER_TARGET_OS=linux             One target OS in single-target mode.
+#   SCOPEWEAVER_TARGET_ARCH=amd64           One target arch in single-target mode.
+#   SCOPEWEAVER_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
+#   SCOPEWEAVER_BUILD_VERSION=v0.3.3        Version embedded in the binary and archive name.
+#   SCOPEWEAVER_OUTPUT=/path/to/scopeweaver Explicit binary path in single-target mode.
+#   SCOPEWEAVER_OUTPUT_DIR=dist             Directory for default binary paths.
+#   SCOPEWEAVER_PACKAGE=1                   Create a zip archive for each target.
+#   SCOPEWEAVER_PACKAGE_DIR=dist            Directory for release archives.
+#   SCOPEWEAVER_COMPRESS=off                UPX mode: off, auto, or required.
+#   SCOPEWEAVER_UPX_ARGS="--best --lzma"    Arguments passed to UPX.
+#   SCOPEWEAVER_SKIP_FRONTEND=1             Reuse server/webui/dist (for CI artifact builds).
+#   SCOPEWEAVER_SKIP_NPM_CI=1               Skip npm ci while rebuilding the frontend.
+#   SCOPEWEAVER_GOSUMDB=sum.golang.org      Go checksum database.
 set -euo pipefail
 # Interface language only; keep command tokens and operator input unchanged.
 normalize_language() (
@@ -77,7 +77,7 @@ usage() {
 --upx: UPX 압축 필수 (일부 Linux 환경과 호환되지 않을 수 있음).
 --no-compress: UPX 없이 Go linker 최적화 및 zip 압축만 사용합니다.
 --help: 도움말 표시.
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release로 대상 목록을 지정합니다.
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release로 대상 목록을 지정합니다.
 EOF
       ;;
     zh-Hans) cat <<'EOF'
@@ -88,7 +88,7 @@ EOF
 --upx：要求 UPX 压缩（可能降低在某些 Linux 系统上的兼容性）。
 --no-compress：仅使用 Go 链接器剥离和 zip 压缩，不使用 UPX。
 --help：显示帮助。
-使用 ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release 覆盖目标列表。
+使用 SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release 覆盖目标列表。
 EOF
       ;;
     zh-Hant) cat <<'EOF'
@@ -99,7 +99,7 @@ EOF
 --upx：要求 UPX 壓縮（可能降低在某些 Linux 系統上的相容性）。
 --no-compress：僅使用 Go 連結器移除符號與 zip 壓縮，不使用 UPX。
 --help：顯示說明。
-使用 ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release 覆寫目標清單。
+使用 SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release 覆寫目標清單。
 EOF
       ;;
     ja) cat <<'EOF'
@@ -110,7 +110,7 @@ EOF
 --upx: UPX 圧縮を必須にします（一部の Linux システムで互換性が低下する場合があります）。
 --no-compress: UPX を使わず、Go リンカーによるシンボル削除と zip 圧縮を使用します。
 --help: ヘルプを表示します。
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release でターゲットを上書きします。
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release でターゲットを上書きします。
 EOF
       ;;
     es) cat <<'EOF'
@@ -121,7 +121,7 @@ Por defecto: compila para el sistema y la arquitectura actuales.
 --upx: exige compresión UPX (puede reducir la compatibilidad en algunos sistemas Linux).
 --no-compress: usa la eliminación de símbolos del enlazador de Go y compresión zip sin UPX.
 --help: muestra la ayuda.
-Cambia los destinos con ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release.
+Cambia los destinos con SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release.
 EOF
       ;;
     *) cat <<'EOF'
@@ -132,22 +132,33 @@ Default: build the current system and architecture.
 --upx: require UPX compression (may reduce compatibility on some Linux systems).
 --no-compress: use Go linker stripping and zip compression without UPX.
 --help: show help.
-Override targets with ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release.
+Override targets with SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release.
 EOF
       ;;
   esac
 }
 
 RELEASE_TARGETS_DEFAULT="linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64"
-ARTEX_RELEASE="${ARTEX_RELEASE:-0}"
-ARTEX_COMPRESS="${ARTEX_COMPRESS:-off}"
-ARTEX_PACKAGE="${ARTEX_PACKAGE:-0}"
+SCOPEWEAVER_RELEASE="${SCOPEWEAVER_RELEASE:-${ARTEX_RELEASE:-0}}"
+SCOPEWEAVER_COMPRESS="${SCOPEWEAVER_COMPRESS:-${ARTEX_COMPRESS:-off}}"
+SCOPEWEAVER_PACKAGE="${SCOPEWEAVER_PACKAGE:-${ARTEX_PACKAGE:-0}}"
+SCOPEWEAVER_TARGET_OS="${SCOPEWEAVER_TARGET_OS:-${ARTEX_TARGET_OS:-}}"
+SCOPEWEAVER_TARGET_ARCH="${SCOPEWEAVER_TARGET_ARCH:-${ARTEX_TARGET_ARCH:-}}"
+SCOPEWEAVER_TARGETS="${SCOPEWEAVER_TARGETS:-${ARTEX_TARGETS:-}}"
+SCOPEWEAVER_BUILD_VERSION="${SCOPEWEAVER_BUILD_VERSION:-${ARTEX_BUILD_VERSION:-}}"
+SCOPEWEAVER_OUTPUT="${SCOPEWEAVER_OUTPUT:-${ARTEX_OUTPUT:-}}"
+SCOPEWEAVER_OUTPUT_DIR="${SCOPEWEAVER_OUTPUT_DIR:-${ARTEX_OUTPUT_DIR:-dist}}"
+SCOPEWEAVER_PACKAGE_DIR="${SCOPEWEAVER_PACKAGE_DIR:-${ARTEX_PACKAGE_DIR:-$SCOPEWEAVER_OUTPUT_DIR}}"
+SCOPEWEAVER_UPX_ARGS="${SCOPEWEAVER_UPX_ARGS:-${ARTEX_UPX_ARGS:---best --lzma}}"
+SCOPEWEAVER_SKIP_FRONTEND="${SCOPEWEAVER_SKIP_FRONTEND:-${ARTEX_SKIP_FRONTEND:-0}}"
+SCOPEWEAVER_SKIP_NPM_CI="${SCOPEWEAVER_SKIP_NPM_CI:-${ARTEX_SKIP_NPM_CI:-0}}"
+SCOPEWEAVER_GOSUMDB="${SCOPEWEAVER_GOSUMDB:-${ARTEX_GOSUMDB:-sum.golang.org}}"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --release)
-      ARTEX_RELEASE=1
-      ARTEX_PACKAGE=1
+      SCOPEWEAVER_RELEASE=1
+      SCOPEWEAVER_PACKAGE=1
       shift
       ;;
     --target)
@@ -155,20 +166,20 @@ while [ "$#" -gt 0 ]; do
       target_arg="$2"
       case "$target_arg" in
         */*)
-          ARTEX_TARGET_OS="${target_arg%%/*}"
-          ARTEX_TARGET_ARCH="${target_arg##*/}"
-          ARTEX_TARGETS="$target_arg"
+          SCOPEWEAVER_TARGET_OS="${target_arg%%/*}"
+          SCOPEWEAVER_TARGET_ARCH="${target_arg##*/}"
+          SCOPEWEAVER_TARGETS="$target_arg"
           ;;
         *) die "$(msg "Target must be OS/ARCH, e.g. linux/amd64" "대상은 OS/ARCH 형식이어야 합니다 (예: linux/amd64)" "目标必须为 OS/ARCH，例如 linux/amd64" "目標必須為 OS/ARCH，例如 linux/amd64" "ターゲットは OS/ARCH 形式で指定してください（例: linux/amd64）" "El destino debe tener el formato OS/ARCH, por ejemplo linux/amd64")" ;;
       esac
       shift 2
       ;;
     --no-compress)
-      ARTEX_COMPRESS=0
+      SCOPEWEAVER_COMPRESS=0
       shift
       ;;
     --upx)
-      ARTEX_COMPRESS=required
+      SCOPEWEAVER_COMPRESS=required
       shift
       ;;
     --help|-h)
@@ -181,35 +192,31 @@ done
 
 command -v go >/dev/null 2>&1 || die "$(msg "Go not found (Go 1.26 or later required)" "Go를 찾을 수 없습니다 (Go 1.26 이상 필요)" "未找到 Go（需要 Go 1.26 或更高版本）" "找不到 Go（需要 Go 1.26 或更新版本）" "Go が見つかりません（Go 1.26 以降が必要です）" "No se ha encontrado Go (se requiere Go 1.26 o posterior)")"
 
-ARTEX_GOSUMDB="${ARTEX_GOSUMDB:-sum.golang.org}"
-if [ -z "${ARTEX_BUILD_VERSION:-}" ]; then
+if [ -z "${SCOPEWEAVER_BUILD_VERSION:-}" ]; then
   if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    ARTEX_BUILD_VERSION="$(git describe --tags --always --dirty)"
+    SCOPEWEAVER_BUILD_VERSION="$(git describe --tags --always --dirty)"
   else
-    ARTEX_BUILD_VERSION="dev"
+    SCOPEWEAVER_BUILD_VERSION="dev"
   fi
 fi
 # Release tags are commonly passed as v0.3.3; keep the binary version consistent.
-ARTEX_BUILD_VERSION="${ARTEX_BUILD_VERSION#v}"
-ARTEX_OUTPUT_DIR="${ARTEX_OUTPUT_DIR:-dist}"
-ARTEX_PACKAGE_DIR="${ARTEX_PACKAGE_DIR:-$ARTEX_OUTPUT_DIR}"
-ARTEX_UPX_ARGS="${ARTEX_UPX_ARGS:---best --lzma}"
+SCOPEWEAVER_BUILD_VERSION="${SCOPEWEAVER_BUILD_VERSION#v}"
 
-if [ "${ARTEX_RELEASE}" = "1" ]; then
-  ARTEX_TARGETS="${ARTEX_TARGETS:-$RELEASE_TARGETS_DEFAULT}"
+if [ "${SCOPEWEAVER_RELEASE}" = "1" ]; then
+  SCOPEWEAVER_TARGETS="${SCOPEWEAVER_TARGETS:-$RELEASE_TARGETS_DEFAULT}"
 else
-  ARTEX_TARGET_OS="${ARTEX_TARGET_OS:-$(GOSUMDB="$ARTEX_GOSUMDB" go env GOOS)}"
-  ARTEX_TARGET_ARCH="${ARTEX_TARGET_ARCH:-$(GOSUMDB="$ARTEX_GOSUMDB" go env GOARCH)}"
-  ARTEX_TARGETS="${ARTEX_TARGETS:-${ARTEX_TARGET_OS}/${ARTEX_TARGET_ARCH}}"
+  SCOPEWEAVER_TARGET_OS="${SCOPEWEAVER_TARGET_OS:-$(GOSUMDB="$SCOPEWEAVER_GOSUMDB" go env GOOS)}"
+  SCOPEWEAVER_TARGET_ARCH="${SCOPEWEAVER_TARGET_ARCH:-$(GOSUMDB="$SCOPEWEAVER_GOSUMDB" go env GOARCH)}"
+  SCOPEWEAVER_TARGETS="${SCOPEWEAVER_TARGETS:-${SCOPEWEAVER_TARGET_OS}/${SCOPEWEAVER_TARGET_ARCH}}"
 fi
 
-if [ "${ARTEX_SKIP_FRONTEND:-0}" = "1" ]; then
-  [ -d server/webui/dist ] || die "$(msg "ARTEX_SKIP_FRONTEND=1 but server/webui/dist is missing" "ARTEX_SKIP_FRONTEND=1이지만 server/webui/dist가 없습니다" "ARTEX_SKIP_FRONTEND=1，但缺少 server/webui/dist" "ARTEX_SKIP_FRONTEND=1，但缺少 server/webui/dist" "ARTEX_SKIP_FRONTEND=1 ですが server/webui/dist がありません" "ARTEX_SKIP_FRONTEND=1, pero falta server/webui/dist")"
+if [ "${SCOPEWEAVER_SKIP_FRONTEND:-0}" = "1" ]; then
+  [ -d server/webui/dist ] || die "$(msg "SCOPEWEAVER_SKIP_FRONTEND=1 but server/webui/dist is missing" "SCOPEWEAVER_SKIP_FRONTEND=1이지만 server/webui/dist가 없습니다" "SCOPEWEAVER_SKIP_FRONTEND=1，但缺少 server/webui/dist" "SCOPEWEAVER_SKIP_FRONTEND=1，但缺少 server/webui/dist" "SCOPEWEAVER_SKIP_FRONTEND=1 ですが server/webui/dist がありません" "SCOPEWEAVER_SKIP_FRONTEND=1, pero falta server/webui/dist")"
 else
   command -v npm >/dev/null 2>&1 || die "$(msg "npm not found (Node.js/npm required for frontend export)" "npm을 찾을 수 없습니다 (프런트엔드 빌드에 Node.js/npm 필요)" "未找到 npm（导出前端需要 Node.js/npm）" "找不到 npm（匯出前端需要 Node.js/npm）" "npm が見つかりません（フロントエンドのエクスポートには Node.js/npm が必要です）" "No se ha encontrado npm (se requiere Node.js/npm para exportar el frontend)")"
   command -v rsync >/dev/null 2>&1 || die "$(msg "rsync not found" "rsync를 찾을 수 없습니다" "未找到 rsync" "找不到 rsync" "rsync が見つかりません" "No se ha encontrado rsync")"
   info "$(msg "Building frontend static assets" "프런트엔드 정적 파일 빌드 중" "正在构建前端静态资源" "正在建置前端靜態資源" "フロントエンドの静的アセットをビルドしています" "Generando los recursos estáticos del frontend")"
-  if [ "${ARTEX_SKIP_NPM_CI:-0}" != "1" ]; then
+  if [ "${SCOPEWEAVER_SKIP_NPM_CI:-0}" != "1" ]; then
     (cd web && npm ci)
   fi
   (cd web && npm run build:static)
@@ -221,29 +228,29 @@ fi
 compress_binary() {
   binary="$1"
   goos="$2"
-  case "$ARTEX_COMPRESS" in
+  case "$SCOPEWEAVER_COMPRESS" in
     0|off|false|none)
       info "$(msg "Skipping UPX: $binary" "UPX 건너뛰기: $binary" "跳过 UPX：${binary}" "略過 UPX：${binary}" "UPX をスキップ: ${binary}" "Se omite UPX: ${binary}")"
       return 0
       ;;
     auto|required|true|1) ;;
-    *) die "$(msg "ARTEX_COMPRESS must be off, auto, or required" "ARTEX_COMPRESS는 off, auto 또는 required여야 합니다" "ARTEX_COMPRESS 必须为 off、auto 或 required" "ARTEX_COMPRESS 必須為 off、auto 或 required" "ARTEX_COMPRESS は off、auto、required のいずれかにしてください" "ARTEX_COMPRESS debe ser off, auto o required")" ;;
+    *) die "$(msg "SCOPEWEAVER_COMPRESS must be off, auto, or required" "SCOPEWEAVER_COMPRESS는 off, auto 또는 required여야 합니다" "SCOPEWEAVER_COMPRESS 必须为 off、auto 或 required" "SCOPEWEAVER_COMPRESS 必須為 off、auto 或 required" "SCOPEWEAVER_COMPRESS は off、auto、required のいずれかにしてください" "SCOPEWEAVER_COMPRESS debe ser off, auto o required")" ;;
   esac
 
   if ! command -v upx >/dev/null 2>&1; then
-    if [ "$ARTEX_COMPRESS" = "required" ]; then
-      die "$(msg "ARTEX_COMPRESS=required but upx was not found" "ARTEX_COMPRESS=required이지만 upx를 찾을 수 없습니다" "ARTEX_COMPRESS=required，但未找到 upx" "ARTEX_COMPRESS=required，但找不到 upx" "ARTEX_COMPRESS=required ですが upx が見つかりません" "ARTEX_COMPRESS=required, pero no se ha encontrado upx")"
+    if [ "$SCOPEWEAVER_COMPRESS" = "required" ]; then
+      die "$(msg "SCOPEWEAVER_COMPRESS=required but upx was not found" "SCOPEWEAVER_COMPRESS=required이지만 upx를 찾을 수 없습니다" "SCOPEWEAVER_COMPRESS=required，但未找到 upx" "SCOPEWEAVER_COMPRESS=required，但找不到 upx" "SCOPEWEAVER_COMPRESS=required ですが upx が見つかりません" "SCOPEWEAVER_COMPRESS=required, pero no se ha encontrado upx")"
     fi
     warn "$(msg "upx not found; retaining linker output: $binary" "upx를 찾을 수 없어 linker 결과 유지: $binary" "未找到 upx；保留链接器输出：${binary}" "找不到 upx；保留連結器輸出：${binary}" "upx が見つからないため、リンカーの出力を保持します: ${binary}" "No se ha encontrado upx; se conserva la salida del enlazador: ${binary}")"
     return 0
   fi
 
   before=$(wc -c < "$binary" | tr -d ' ')
-  upx_args="$ARTEX_UPX_ARGS"
+  upx_args="$SCOPEWEAVER_UPX_ARGS"
   [ "$goos" = "darwin" ] && upx_args="$upx_args --force-macos"
   # shellcheck disable=SC2086
   if ! upx $upx_args -- "$binary"; then
-    if [ "$ARTEX_COMPRESS" = "required" ]; then
+    if [ "$SCOPEWEAVER_COMPRESS" = "required" ]; then
       die "$(msg "UPX compression failed: $binary" "UPX 압축 실패: $binary" "UPX 压缩失败：${binary}" "UPX 壓縮失敗：${binary}" "UPX 圧縮に失敗しました: ${binary}" "Error de compresión con UPX: ${binary}")"
     fi
     warn "$(msg "UPX does not support this format; retaining binary: $binary" "UPX가 이 형식을 지원하지 않아 바이너리 유지: $binary" "UPX 不支持此格式；保留二进制文件：${binary}" "UPX 不支援此格式；保留執行檔：${binary}" "UPX はこの形式に対応していないため、バイナリを保持します: ${binary}" "UPX no admite este formato; se conserva el binario: ${binary}")"
@@ -257,9 +264,9 @@ package_binary() {
   binary="$1"
   goos="$2"
   goarch="$3"
-  package_name="scopeweaver-${ARTEX_BUILD_VERSION}-${goos}-${goarch}"
-  package_root="${ARTEX_PACKAGE_DIR}/${package_name}"
-  archive="${ARTEX_PACKAGE_DIR}/${package_name}.zip"
+  package_name="scopeweaver-${SCOPEWEAVER_BUILD_VERSION}-${goos}-${goarch}"
+  package_root="${SCOPEWEAVER_PACKAGE_DIR}/${package_name}"
+  archive="${SCOPEWEAVER_PACKAGE_DIR}/${package_name}.zip"
 
   command -v zip >/dev/null 2>&1 || die "$(msg "Packaging requires zip" "패키징에 zip이 필요합니다" "打包需要 zip" "封裝需要 zip" "パッケージの作成には zip が必要です" "Se requiere zip para crear el paquete")"
   rm -rf "$package_root" "$archive"
@@ -288,7 +295,7 @@ package_binary() {
   cp -R adapters/opencode-sdk/src adapters/opencode-sdk/test "$package_root/adapters/opencode-sdk/"
   mkdir -p "$package_root/log"
   cp log/changelog-*.md "$package_root/log/"
-  (cd "$ARTEX_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
+  (cd "$SCOPEWEAVER_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
   rm -rf "$package_root"
   ok "$(msg "Release archive: $archive" "릴리스 압축 파일: $archive" "发布压缩包：${archive}" "發行壓縮檔：${archive}" "リリースアーカイブ: ${archive}" "Archivo de distribución: ${archive}")"
 }
@@ -308,38 +315,38 @@ build_target() {
 
   binary_name="scopeweaver"
   [ "$goos" = "windows" ] && binary_name="scopeweaver.exe"
-  if [ -n "${ARTEX_OUTPUT:-}" ] && [ "$ARTEX_RELEASE" != "1" ]; then
-    output="$ARTEX_OUTPUT"
+  if [ -n "${SCOPEWEAVER_OUTPUT:-}" ] && [ "$SCOPEWEAVER_RELEASE" != "1" ]; then
+    output="$SCOPEWEAVER_OUTPUT"
   else
-    output="${ARTEX_OUTPUT_DIR}/scopeweaver-${goos}-${goarch}/${binary_name}"
+    output="${SCOPEWEAVER_OUTPUT_DIR}/scopeweaver-${goos}-${goarch}/${binary_name}"
   fi
   mkdir -p "$(dirname "$output")"
 
-  info "$(msg "Building ${goos}/${goarch}, version ${ARTEX_BUILD_VERSION}" "${goos}/${goarch} 빌드 중, 버전 ${ARTEX_BUILD_VERSION}" "正在构建 ${goos}/${goarch}，版本 ${ARTEX_BUILD_VERSION}" "正在建置 ${goos}/${goarch}，版本 ${ARTEX_BUILD_VERSION}" "${goos}/${goarch} をビルドしています。バージョン ${ARTEX_BUILD_VERSION}" "Compilando ${goos}/${goarch}, versión ${ARTEX_BUILD_VERSION}")"
-  GOSUMDB="$ARTEX_GOSUMDB" \
+  info "$(msg "Building ${goos}/${goarch}, version ${SCOPEWEAVER_BUILD_VERSION}" "${goos}/${goarch} 빌드 중, 버전 ${SCOPEWEAVER_BUILD_VERSION}" "正在构建 ${goos}/${goarch}，版本 ${SCOPEWEAVER_BUILD_VERSION}" "正在建置 ${goos}/${goarch}，版本 ${SCOPEWEAVER_BUILD_VERSION}" "${goos}/${goarch} をビルドしています。バージョン ${SCOPEWEAVER_BUILD_VERSION}" "Compilando ${goos}/${goarch}, versión ${SCOPEWEAVER_BUILD_VERSION}")"
+  GOSUMDB="$SCOPEWEAVER_GOSUMDB" \
   CGO_ENABLED=0 \
   GOOS="$goos" \
   GOARCH="$goarch" \
   go build \
     -tags embedui \
     -trimpath \
-    -ldflags "-s -w -buildid= -X main.version=${ARTEX_BUILD_VERSION}" \
+    -ldflags "-s -w -buildid= -X main.version=${SCOPEWEAVER_BUILD_VERSION}" \
     -o "$output" \
-    ./cmd/artex
+    ./cmd/scopeweaver
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi
-  if [ "$ARTEX_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi
+  if [ "$SCOPEWEAVER_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi
   ok "$(msg "Build complete: $output" "빌드 완료: $output" "构建完成：${output}" "建置完成：${output}" "ビルド完了: ${output}" "Compilación terminada: ${output}")"
 }
 
 write_checksums() {
-  [ "$ARTEX_PACKAGE" = "1" ] || return 0
-  checksum_file="$ARTEX_PACKAGE_DIR/SHA256SUMS"
+  [ "$SCOPEWEAVER_PACKAGE" = "1" ] || return 0
+  checksum_file="$SCOPEWEAVER_PACKAGE_DIR/SHA256SUMS"
   if command -v sha256sum >/dev/null 2>&1; then
-    (cd "$ARTEX_PACKAGE_DIR" && for archive in *.zip; do sha256sum "$archive"; done > "$(basename "$checksum_file")")
+    (cd "$SCOPEWEAVER_PACKAGE_DIR" && for archive in *.zip; do sha256sum "$archive"; done > "$(basename "$checksum_file")")
   elif command -v shasum >/dev/null 2>&1; then
-    (cd "$ARTEX_PACKAGE_DIR" && for archive in *.zip; do shasum -a 256 "$archive"; done > "$(basename "$checksum_file")")
+    (cd "$SCOPEWEAVER_PACKAGE_DIR" && for archive in *.zip; do shasum -a 256 "$archive"; done > "$(basename "$checksum_file")")
   else
     warn "$(msg "sha256sum and shasum unavailable; skipping SHA256SUMS" "sha256sum과 shasum이 없어 SHA256SUMS 건너뛰기" "sha256sum 和 shasum 均不可用；跳过 SHA256SUMS" "sha256sum 和 shasum 均無法使用；略過 SHA256SUMS" "sha256sum と shasum が利用できないため、SHA256SUMS をスキップします" "sha256sum y shasum no están disponibles; se omite SHA256SUMS")"
     return 0
@@ -347,21 +354,21 @@ write_checksums() {
   ok "$(msg "Checksum file: $checksum_file" "체크섬 파일: $checksum_file" "校验和文件：${checksum_file}" "總和檢查碼檔案：${checksum_file}" "チェックサムファイル: ${checksum_file}" "Archivo de sumas de verificación: ${checksum_file}")"
 }
 
-mkdir -p "$ARTEX_OUTPUT_DIR"
-if [ "$ARTEX_PACKAGE" = "1" ]; then mkdir -p "$ARTEX_PACKAGE_DIR"; fi
+mkdir -p "$SCOPEWEAVER_OUTPUT_DIR"
+if [ "$SCOPEWEAVER_PACKAGE" = "1" ]; then mkdir -p "$SCOPEWEAVER_PACKAGE_DIR"; fi
 
 old_ifs="$IFS"
 IFS=','
-read -r -a targets <<< "$ARTEX_TARGETS"
+read -r -a targets <<< "$SCOPEWEAVER_TARGETS"
 IFS="$old_ifs"
-[ "${#targets[@]}" -gt 0 ] || die "$(msg "ARTEX_TARGETS cannot be empty" "ARTEX_TARGETS는 비어 있을 수 없습니다" "ARTEX_TARGETS 不能为空" "ARTEX_TARGETS 不可為空" "ARTEX_TARGETS は空にできません" "ARTEX_TARGETS no puede estar vacío")"
+[ "${#targets[@]}" -gt 0 ] || die "$(msg "SCOPEWEAVER_TARGETS cannot be empty" "SCOPEWEAVER_TARGETS는 비어 있을 수 없습니다" "SCOPEWEAVER_TARGETS 不能为空" "SCOPEWEAVER_TARGETS 不可為空" "SCOPEWEAVER_TARGETS は空にできません" "SCOPEWEAVER_TARGETS no puede estar vacío")"
 for target in "${targets[@]}"; do
   target="${target//[[:space:]]/}"
   [ -n "$target" ] || continue
   build_target "$target"
 done
 
-if [ "$ARTEX_PACKAGE" = "1" ]; then
+if [ "$SCOPEWEAVER_PACKAGE" = "1" ]; then
   write_checksums
-  info "$(msg "Release archives generated in: $ARTEX_PACKAGE_DIR" "릴리스 압축 파일 생성 위치: $ARTEX_PACKAGE_DIR" "发布压缩包生成位置：${ARTEX_PACKAGE_DIR}" "發行壓縮檔產生位置：${ARTEX_PACKAGE_DIR}" "リリースアーカイブの生成先: ${ARTEX_PACKAGE_DIR}" "Archivos de distribución generados en: ${ARTEX_PACKAGE_DIR}")"
+  info "$(msg "Release archives generated in: $SCOPEWEAVER_PACKAGE_DIR" "릴리스 압축 파일 생성 위치: $SCOPEWEAVER_PACKAGE_DIR" "发布压缩包生成位置：${SCOPEWEAVER_PACKAGE_DIR}" "發行壓縮檔產生位置：${SCOPEWEAVER_PACKAGE_DIR}" "リリースアーカイブの生成先: ${SCOPEWEAVER_PACKAGE_DIR}" "Archivos de distribución generados en: ${SCOPEWEAVER_PACKAGE_DIR}")"
 fi

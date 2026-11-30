@@ -17,7 +17,7 @@ ARTEX tomó presupuestos separados, contenido reciente más resúmenes continuos
 ## Presupuesto de solicitud y ejecución
 
 - Los mensajes usan la estimación UTF-8 por bytes de bloques de norma con margen 4/3, más instrucciones de sistema, esquemas y sobrecarga de envoltorios. Es una estimación, no recuento exacto del modelo.
-- La salida paralela usa como máximo 8192 tokens y nunca supera el límite principal. `ARTEX_BTW_MAX_OUTPUT_TOKENS` acepta límite del servidor entre 256 y 32768. No cambia modelo predeterminado ni parámetros de tarea principal.
+- La salida paralela usa como máximo 8192 tokens y nunca supera el límite principal. `SCOPEWEAVER_BTW_MAX_OUTPUT_TOKENS` acepta límite del servidor entre 256 y 32768. No cambia modelo predeterminado ni parámetros de tarea principal.
 - Presupuesto de entrada = contexto menos salida y margen. Ventanas desconocidas usan 200K. El margen es 5%, limitado a 128–8192 tokens.
 - Los intercambios correctos se cargan por ordinal ascendente en lotes de hasta 20. Se conservan como máximo 20 originales, sin superar un cuarto del presupuesto de entrada ni 16K tokens.
 - Los excedentes actualizan un resumen continuo con procedencia histórica y hora de contexto. Las respuestas antiguas no son pruebas nuevas; ante conflictos prevalece la última instantánea principal.
@@ -52,7 +52,7 @@ Comandos de verificación (solo BD de prueba aisladas):
 
 ```sh
 go test -race ./sidequestion ./db ./server -run 'TestSide|TestCheckpoint|TestSnapshot|TestBuildRequest|TestService|TestMainSide|TestTaskArchive' -count=1
-go build ./cmd/artex
+go build ./cmd/scopeweaver
 npx tsc --noEmit
 npm run build -- --webpack
 ```

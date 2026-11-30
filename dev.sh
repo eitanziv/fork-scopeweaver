@@ -45,7 +45,7 @@ cd "$(dirname "$0")"
 cleanup() { kill 0 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
-go run ./cmd/artex -addr :8787 -proxy 127.0.0.1:8788 &
+go run ./cmd/scopeweaver -addr :8787 -proxy 127.0.0.1:8788 &
 
 ( cd web && npm run dev ) &
 

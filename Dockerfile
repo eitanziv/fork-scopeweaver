@@ -19,7 +19,7 @@ RUN go mod download
 COPY . .
 COPY --from=frontend /src/web/out/ ./server/webui/dist/
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -tags embedui -trimpath \
-    -ldflags "-s -w -X main.version=${VERSION}" -o /scopeweaver ./cmd/artex
+    -ldflags "-s -w -X main.version=${VERSION}" -o /scopeweaver ./cmd/scopeweaver
 
 FROM python:3.12-slim-bookworm
 # Runtime tools and Node 20 for Playwright. Browser installation occurs at build time.

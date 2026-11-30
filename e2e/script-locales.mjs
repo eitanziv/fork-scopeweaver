@@ -60,7 +60,7 @@ for (const name of scripts) {
     for (let i = 2; i < 6; i++) if (!(i === 5 && args[0].slice(1, -1) === 'Error: $*')) assert.notEqual(args[i].slice(1, -1), args[0].slice(1, -1), `${name}: English fallback`);
     // Exercise actual interpolation with harmless fixture values and no application commands.
     for (const language of languages) {
-      const values = Object.fromEntries(['BIN','binary','before','after','archive','target','goos','goarch','ARTEX_BUILD_VERSION','output','checksum_file','ARTEX_PACKAGE_DIR','code','delay','MODE','cfg','CONTAINER','DUSER','DNAME','EXEC_KIND'].map(key => [key, `fixture_${key}`]));
+      const values = Object.fromEntries(['BIN','binary','before','after','archive','target','goos','goarch','SCOPEWEAVER_BUILD_VERSION','output','checksum_file','SCOPEWEAVER_PACKAGE_DIR','code','delay','MODE','cfg','CONTAINER','DUSER','DNAME','EXEC_KIND'].map(key => [key, `fixture_${key}`]));
       const result = run(shell, `set -u\nset -- fixture_argument\n${helper}\nmsg ${match[1]}`, { ...values, SCOPEWEAVER_LANGUAGE: language.id });
       success(result);
       assert.ok(result.stdout.trim().length > 0, `${name}: empty message for ${language.id}`);
@@ -78,7 +78,7 @@ try {
   executable('reset-password.sh', text('reset-password.sh'));
   executable('update.sh', text('update.sh'));
   executable('bin/sleep', '#!/bin/sh\nprintf "%s\\n" "$1" >> "$FIXTURE/sleeps"\n');
-  executable('bin/psql', '#!/bin/sh\nprintf "%s\\n" "$@" > "$FIXTURE/psql-args"\nprintf "%s" "$ARTEX_RESET_NEWPASS" > "$FIXTURE/password"\ncat > "$FIXTURE/sql"\n');
+  executable('bin/psql', '#!/bin/sh\nprintf "%s\\n" "$@" > "$FIXTURE/psql-args"\nprintf "%s" "$SCOPEWEAVER_RESET_NEWPASS" > "$FIXTURE/password"\ncat > "$FIXTURE/sql"\n');
   executable('bin/docker', '#!/bin/sh\nprintf "%s\\n" "$*" >> "$FIXTURE/docker"\n');
   const fixtureEnv = { ...env, FIXTURE: fixture, PATH: `${join(fixture, 'bin')}:${process.env.PATH}` };
   const execute = (name, args = [], input = '', language = 'en') => spawnSync(name === 'start.sh' ? 'sh' : 'bash', [join(fixture, name), ...args], {
@@ -111,7 +111,7 @@ try {
       assert.equal(contents('password'), 'fixture-password');
       assert.ok(!contents('psql-args').includes('fixture-password'));
       assert.ok(contents('sql').includes("crypt(:'newpw', gen_salt('bf', 10))"));
-      assert.ok(contents('sql').includes('\\getenv newpw ARTEX_RESET_NEWPASS'));
+      assert.ok(contents('sql').includes('\\getenv newpw SCOPEWEAVER_RESET_NEWPASS'));
     }
     clean('sql');
     const mismatch = execute('reset-password.sh', ['--dsn', 'fixture-only'], 'first\nsecond\n', language.id);
@@ -133,7 +133,7 @@ try {
     assert.ok(help.stdout.includes('-p/--new-password PASSWORD; -y/--yes; -h/--help'));
     const buildHelp = spawnSync('bash', [join(repo, 'build.sh'), '--help'], { env: { ...env, SCOPEWEAVER_LANGUAGE: language.id }, encoding: 'utf8' });
     success(buildHelp);
-    for (const token of ['--target OS/ARCH', '--release', '--upx', '--no-compress', 'ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release']) assert.ok(buildHelp.stdout.includes(token));
+    for (const token of ['--target OS/ARCH', '--release', '--upx', '--no-compress', 'SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release']) assert.ok(buildHelp.stdout.includes(token));
   }
   console.log('PASS: all-six supervisor exits/restarts/capped backoff/argument forwarding; stubbed reset confirmation/cancellation/password safety; update default/config preservation and help');
 

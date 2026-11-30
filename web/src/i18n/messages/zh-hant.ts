@@ -12,7 +12,7 @@ export const app: Record<keyof typeof appSource, string> = {
   metaDescription: "由大語言模型驅動的自主滲透測試系統控制台",
   language: "語言",
   languageSelectAria: "選擇介面語言",
-  attribution: "基於 Autumn-27 的 ARTEX 項目",
+  attribution: "ScopeWeaver · AGPL-3.0 授權條款",
   notFoundTitle: "頁面未找到。",
   notFoundBody: "找不到您要訪問的頁面。",
   goHome: "返回首頁",
@@ -305,11 +305,11 @@ const interfaceMessages: Record<keyof typeof interfaceSource, string> = {
   m0013: "ScopeWeaver 使用須知與免責宣告",
   m0014: "版本 v1.0 · 生效日期 2026-09-18 · 請在登入前完整閱讀以下全部條款",
   m0015:
-    "本《使用須知與免責宣告》（以下簡稱“本宣告”）規定您使用本軟體時與 ARTEX 專案作者及貢獻者之間的關係。使用前請閱讀並理解全部條款，尤其是以粗體或色塊標註的免責宣告、責任限制和禁止性條款。",
+    "本《使用須知與免責宣告》（以下簡稱“本宣告”）規定您使用本軟體時與 ScopeWeaver 專案作者及貢獻者之間的關係。使用前請閱讀並理解全部條款，尤其是以粗體或色塊標註的免責宣告、責任限制和禁止性條款。",
   m0016: "一旦您下載、安裝、訪問或以任何方式使用本軟體，即視為您已閱讀、理解並同意接受本宣告的全部約束。",
   m0017: "第一條 · 定義與開源許可",
   m0018:
-    "本軟體基於 ARTEX，並按 GNU Affero General Public License v3.0（AGPL-3.0）開源。您可依據該許可證使用、複製、修改和分發本軟體。任何衍生作品（包括透過網路向第三方提供的線上服務）也須按 AGPL-3.0 開源，並向使用者提供完整的對應原始碼。完整條款請參閱隨附的 LICENSE 檔案。",
+    "本軟體按 GNU Affero General Public License v3.0（AGPL-3.0）開源。您可依據該許可證使用、複製、修改和分發本軟體。任何衍生作品（包括透過網路向第三方提供的線上服務）也須按 AGPL-3.0 開源，並向使用者提供完整的對應原始碼。完整條款請參閱隨附的 LICENSE 檔案。",
   m0019: "第二條 · 授權使用範圍",
   m0020:
     "本軟體僅供個人學習、程式碼研究、安全技術原理探討，以及在您自行搭建的本地隔離環境中進行技術驗證之用，適用於學習、學術研究、程式碼審閱等非攻擊性、非破壞性用途。除本條明確許可的情形外，您不得將本軟體用於任何其他目的。",
@@ -1917,7 +1917,7 @@ const interfaceMessages: Record<keyof typeof interfaceSource, string> = {
   m1590: "發現新版本 {p0}",
   m1591: "目前已是最新版本",
   m1592: "已更新到 {p0}，正在重新載入頁面",
-  m1593: "等待服務重啟超時。請檢查後端記錄，或確認 artex 是透過 start.sh / start.bat 啟動的。",
+  m1593: "等待服務重啟超時。請檢查後端記錄，或確認 ScopeWeaver 是透過 start.sh / start.bat 啟動的。",
   m1594: "確定更新到 {p0}？\n\n",
   m1595: "更新會重啟程式，正在執行的任務會被中斷。\n",
   m1596: "\n注意：容器內更新只替換程式本身，不會更新映象裡的 playwright / nmap 等工具鏈；",
@@ -3434,7 +3434,7 @@ export const settings: Record<keyof typeof settingsSource, string> = {
     "預設關閉，因此雲端服務商可照常使用。開啟後，所有 <b>LLM HTTP 連線</b>（對話、模型清單、連線測試、預熱和核准判定）只能訪問<b>迴環</b>位址和下方的受信任 CIDR。<b>區域網、Docker 和其他私有位址需要顯式新增 CIDR</b>；host.docker.internal 或 ollama 等名稱只有在其解析出的位址被允許時才能連線。鏈路本地、組播和未指定位址始終被拒絕，即使已列出也是如此。每次建立連線時都會檢查實際解析出的 IP，並且<b>重定向和 LLM 設定代理都會被拒絕</b>。<b>Agent 網頁搜尋（所有後端）以及更新檢查和下載也會被阻止</b>；目前版本和復原仍然可用。目標流量、目標工具和全域代理不受影響，因此這不會讓整臺主機離線。Ollama 仍可將請求轉發到其雲端模型：請同時在 Ollama 伺服器上設定 <code>OLLAMA_NO_CLOUD=1</code>。",
   localOnlyToggle: "強制僅本地 LLM 連線",
   localOnlyEnv:
-    "伺服器環境中的 SCOPEWEAVER_LOCAL_LLM_ONLY=true（或 ARTEX_LOCAL_LLM_ONLY）無法在此關閉。SCOPEWEAVER_LOCAL_LLM_ALLOWED_CIDRS（或 ARTEX_LOCAL_LLM_ALLOWED_CIDRS）中的 CIDR 也會額外生效，但無法在此編輯。",
+    "伺服器環境中的 SCOPEWEAVER_LOCAL_LLM_ONLY=true無法在此關閉。SCOPEWEAVER_LOCAL_LLM_ALLOWED_CIDRS中的 CIDR 也會額外生效，但無法在此編輯。",
   allowlistLabel: "其他受信任 CIDR",
   allowlistHelp:
     "每行一個或用逗號分隔。只允許推理伺服器，例如區域網或 Docker 主機位址使用 192.168.1.20/32，IPv6 使用 fd00::20/128。請使用 ScopeWeaver 伺服器實際連線的位址（Docker 中為主機閘道器或 Ollama 容器的 IP）。受信任範圍內的每臺伺服器都會被視為本地 LLM 伺服器。",

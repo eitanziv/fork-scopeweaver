@@ -25,7 +25,7 @@ ARTEX 借用獨立輸出預算、近期內容加滾動摘要及有界復原，�
 ## 請求預算與執行
 
 - 訊息使用 norma 內容區塊 UTF-8 位元組估算，加 4/3 裕度，再加系統指示、工具結構與訊息封裝開銷。這是估算，不是精確模型 token 數。
-- 側問輸出預設最多 8192 token，絕不超過主設定輸出上限。`ARTEX_BTW_MAX_OUTPUT_TOKENS` 接受 256 至 32768 的伺服器端上限，不變更預設模型或主任務參數。
+- 側問輸出預設最多 8192 token，絕不超過主設定輸出上限。`SCOPEWEAVER_BTW_MAX_OUTPUT_TOKENS` 接受 256 至 32768 的伺服器端上限，不變更預設模型或主任務參數。
 - 輸入預算為上下文視窗減輸出上限及安全裕度。未知視窗採平台預設 200K。安全裕度為視窗 5%，限制在 128–8192 token。
 - 成功交換依遞增序位載入，每批最多 20 次。最多保留 20 次原始交換，且不超過輸入預算四分之一或 16K token。
 - 超額交換更新滾動摘要，保留歷史來源與上下文時間。舊助理回答不是新的工具證據；衝突時以最新主要快照優先。
@@ -66,7 +66,7 @@ POST 先接受並回傳請求，再於背景準備／壓縮；期間不持有准
 
 ```sh
 go test -race ./sidequestion ./db ./server -run 'TestSide|TestCheckpoint|TestSnapshot|TestBuildRequest|TestService|TestMainSide|TestTaskArchive' -count=1
-go build ./cmd/artex
+go build ./cmd/scopeweaver
 npx tsc --noEmit
 npm run build -- --webpack
 ```

@@ -185,7 +185,7 @@ S18 現在復用 S7 在所提供可拋棄資料庫內的自有 schema 輔助函�
 | 已保存的公開工具情境 | S11：全部 10 個主智能體／規劃器回調案例通過；S12：歷史譜系、來源及無關／間接父節點拒絕通過；S3：無效 kind／空白 summary 拒絕、部分錯誤及省略／空值／null 來源關聯通過 |
 | `go build ./...`、`go vet ./...`、差異空白檢查 | 通過 |
 
-`TestStockMetadataRuntimePostgres` 與 `TestEngineTerminalProofPersistsAuthenticReceipt` 要求顯式提供選擇 `scopeweaver_test_*` 的可拋棄 `ARTEX_TEST_DSN`。擁有資料庫的測試角色可以具有 **NOCREATEDB**，與 `make test-db` 一致。每份測試資料創建自己的 `stock_*` schema，並將所有池化連接的 `search_path` 僅設定為該 schema，保留所選資料庫與其他連接選項。測試在使用 `CASCADE` 僅刪除自己的 schema 前關閉存儲區；清理錯誤會報告，但刪除 schema 本身無法偵測空閒洩漏連接。`TestStockFixtureIsolationAndCleanup` 檢查多個池化連接、父表不可見／保留及 schema 刪除。可用 `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2` 重現隔離。正式資料庫權限與 schema 不變。這項測試資料修復取代了先前對子資料庫／CREATE DATABASE 的要求。
+`TestStockMetadataRuntimePostgres` 與 `TestEngineTerminalProofPersistsAuthenticReceipt` 要求顯式提供選擇 `scopeweaver_test_*` 的可拋棄 `SCOPEWEAVER_TEST_DSN`。擁有資料庫的測試角色可以具有 **NOCREATEDB**，與 `make test-db` 一致。每份測試資料創建自己的 `stock_*` schema，並將所有池化連接的 `search_path` 僅設定為該 schema，保留所選資料庫與其他連接選項。測試在使用 `CASCADE` 僅刪除自己的 schema 前關閉存儲區；清理錯誤會報告，但刪除 schema 本身無法偵測空閒洩漏連接。`TestStockFixtureIsolationAndCleanup` 檢查多個池化連接、父表不可見／保留及 schema 刪除。可用 `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2` 重現隔離。正式資料庫權限與 schema 不變。這項測試資料修復取代了先前對子資料庫／CREATE DATABASE 的要求。
 
 首次 S3 測試框架嘗試在建立 hint 時使用無效狀態 `open` 而失敗；在通過的重跑前，測試資料修正為既有 `active` 狀態，沒有產品／斷言變更。最終 S7 設定在其他測試填入父資料庫後也通過了兩次。這些檢查確立合約與相容行為，不能說明先前真實 Flash 重複／超時的原因。此分支完整 `go test ./...`、前端／瀏覽器檢查及確切候選版全部七項必要 CI 工作仍待完成；不宣稱已合併或發行。
 
@@ -348,11 +348,11 @@ S18 現在復用 S7 在所提供可拋棄資料庫內的自有 schema 輔助函�
 
 ## 執行資料庫測試
 
-`db`、`server`、`agent` 套件需要 PostgreSQL，連線字串**只**從 `ARTEX_TEST_DSN` 取得，絕不備援應用程式的 `ARTEX_PG_DSN`／`config.json`。此設計防止 `go test` 修改執行中應用的即時／正式資料庫。
+`db`、`server`、`agent` 套件需要 PostgreSQL，連線字串**只**從 `SCOPEWEAVER_TEST_DSN` 取得，絕不備援應用程式的 `SCOPEWEAVER_PG_DSN`／`config.json`。此設計防止 `go test` 修改執行中應用的即時／正式資料庫。
 
-- **未設 `ARTEX_TEST_DSN`**：全部資料庫測試略過，不接觸資料庫。
-- **`ARTEX_TEST_DSN` 設為可拋棄資料庫**：套件對該庫執行。
-- **解析至與應用相同資料庫**（同主機、連接埠、庫名）：任何測試連線前即快速失敗，錯誤 `refusing to run tests against the live database; point ARTEX_TEST_DSN at a throwaway DB`。
+- **未設 `SCOPEWEAVER_TEST_DSN`**：全部資料庫測試略過，不接觸資料庫。
+- **`SCOPEWEAVER_TEST_DSN` 設為可拋棄資料庫**：套件對該庫執行。
+- **解析至與應用相同資料庫**（同主機、連接埠、庫名）：任何測試連線前即快速失敗，錯誤 `refusing to run tests against the live database; point SCOPEWEAVER_TEST_DSN at a throwaway DB`。
 
 最簡單的執行方式：
 
@@ -364,14 +364,14 @@ make test-db
 
 
 
-`make test-db`（透過 `scripts/test-db.sh`）建立由 `sw_user_test` 角色擁有的可拋棄 `scopeweaver_test_<pid>`，將 `ARTEX_TEST_DSN` 指向該資料庫，再由 `ARTEX_TEST_DSN` 指定測試連線，執行 `go test ./db/ ./server/ ./agent/ -count=1`，並在結束時刪除資料庫，即使測試失敗亦同。可覆寫 `TEST_DB_ROLE`、`TEST_DB_HOST`、`TEST_DB_NAME` 配合本機 PostgreSQL。庫名必須以 `scopeweaver_test_` 開頭，配接器 E2E 可用 `scopeweaver_adapter_`。
+`make test-db`（透過 `scripts/test-db.sh`）建立由 `sw_user_test` 角色擁有的可拋棄 `scopeweaver_test_<pid>`，將 `SCOPEWEAVER_TEST_DSN` 指向該資料庫，再由 `SCOPEWEAVER_TEST_DSN` 指定測試連線，執行 `go test ./db/ ./server/ ./agent/ -count=1`，並在結束時刪除資料庫，即使測試失敗亦同。可覆寫 `TEST_DB_ROLE`、`TEST_DB_HOST`、`TEST_DB_NAME` 配合本機 PostgreSQL。庫名必須以 `scopeweaver_test_` 開頭，配接器 E2E 可用 `scopeweaver_adapter_`。
 
-若要針對自行管理資料庫執行部分測試，匯出 `ARTEX_TEST_DSN` 並直接呼叫 `go test`：
+若要針對自行管理資料庫執行部分測試，匯出 `SCOPEWEAVER_TEST_DSN` 並直接呼叫 `go test`：
 
 
 
 ```bash
-export ARTEX_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
+export SCOPEWEAVER_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
 go test ./server/ -run TestSomething -count=1
 ```
 

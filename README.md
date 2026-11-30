@@ -10,20 +10,7 @@ English · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [�
 
 ---
 
-> **About this project.** ScopeWeaver is a derivative of [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX),
-> rebranded and translated into English and Korean. It is built from upstream commit `160fe13`.
-
-Modification date: **2026-10-02**. See [provenance and changes](docs/PROVENANCE.md); this is not a release tag.
-
-[Verification status and known limitations](docs/VERIFICATION.md).
-
-> The code and architecture originate in ARTEX. This standalone derivative changes the product
-> name, English/Korean interface and messages, documentation, and distribution targets. See [Provenance and changes](#provenance-and-changes)
-> for the full list of what differs from upstream, and [License and disclaimer](#license-and-disclaimer)
-> for the terms, which are unchanged (AGPL-3.0).
->
-> **Authorization.** This is a security-testing tool. Use it only against systems you own or are
-> explicitly authorized to test. The upstream usage restrictions still apply — read them below.
+> **Authorization.** ScopeWeaver is a security-testing tool. Use it only against systems you own or are explicitly authorized to test — see [License and disclaimer](#license-and-disclaimer).
 
 ---
 
@@ -36,7 +23,7 @@ with a Traditional region. `zh-TW`, `zh-HK` and `zh-MO` select Traditional Chine
 explicit Hant tags keep their script even with a Simplified region. Japanese and Spanish regional
 tags resolve to `ja` and `es`. Unsupported languages fall through to the next preference. See the
 [contributor locale guide](web/src/i18n/README.md). The server's durable default is
-`language` in system settings; `SCOPEWEAVER_LANGUAGE` (or `ARTEX_LANGUAGE`) supplies the environment
+`language` in system settings; `SCOPEWEAVER_LANGUAGE` supplies the environment
 fallback. Operating-system `LANG` does not select the application language.
 
 Requests prefer `lang`, then supported `Accept-Language` preferences, then the `scopeweaver_locale`
@@ -62,9 +49,6 @@ and [mobile view](screenshots/en/mobile.png).
 | ![English dashboard](screenshots/en/dashboard.png) | ![English task list](screenshots/en/tasks.png) |
 | Findings | Settings |
 | ![English findings](screenshots/en/findings.png) | ![English settings](screenshots/en/settings.png) |
-
-Original Chinese screenshots remain in [the screenshots directory](screenshots), credited to
-[upstream ARTEX](https://github.com/Autumn-27/ARTEX/tree/160fe13c243be361eeac5408c40a96e824fa842c/screenshots).
 
 ---
 
@@ -161,7 +145,7 @@ The script detects (and optionally installs) Docker, then lets you choose **① 
 Once it is up, open **http://localhost:8787** (the first visit lands on `/setup` to set the admin
 password).
 
-> Script prompts default to English. Set `SCOPEWEAVER_LANGUAGE` (or `ARTEX_LANGUAGE`) to
+> Script prompts default to English. Set `SCOPEWEAVER_LANGUAGE` to
 > `en`, `ko`, `zh-Hans`, `zh-Hant`, `ja` or `es`, for example `SCOPEWEAVER_LANGUAGE=ko ./install.sh`.
 > Response tokens such as `y/n` and command/flag names remain unchanged.
 
@@ -229,13 +213,12 @@ supervisor retries (1 s up to 60 s). Changing the port alone does not install or
    ```powershell
    if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
    ```
-   The startup log line `[config] Configuration file:` shows the file in use. `SCOPEWEAVER_CONFIG` (then
-   `ARTEX_CONFIG`) can select another file, and `ARTEX_PG_DSN` or `database.dsn` override the fields.
+   The startup log line `[config] Configuration file:` shows the file in use. `SCOPEWEAVER_CONFIG` can select another file, and `SCOPEWEAVER_PG_DSN` or `database.dsn` override the fields.
    The sample `database.password` is empty; if the server requires password authentication, set the
    password you just tested (or keep a working mechanism such as `PGPASSWORD`/pgpass). Never share
    passwords, full DSNs or the config file.
 6. If `skill_dir` holds a copied Unix path such as `/opt/scopeweaver/skills`, set it to `""` or remove it
-   so the adjacent `skills\` folder is used; keep an intentional custom path. `ARTEX_SKILL_DIR` overrides
+   so the adjacent `skills\` folder is used; keep an intentional custom path. `SCOPEWEAVER_SKILL_DIR` overrides
    the config, so check it if the `[config] Skill directory:` log line still shows the wrong path.
 7. Run `.\start.bat`. Startup may create the configured database if it is missing and initializes its
    schema, so the exact `dbname` matters; never point it at an unrelated or production database. The
@@ -255,12 +238,9 @@ cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -R web/out/. server/webui/dist/
 # 3) build (the embedui tag embeds the frontend)
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 ./start.sh
 ```
-
-> The build source path stays `./cmd/artex` and the Go module stays `github.com/Autumn-27/artex`
-> for compatibility with upstream. Only the output binary is named `scopeweaver`.
 
 ### Option 5: build cross-platform release archives
 
@@ -276,10 +256,10 @@ Archives include `THIRD_PARTY_NOTICES.txt`; container images retain the same not
 ```
 
 UPX-packed self-extracting binaries can clash with some Linux kernels, virtualization, or security
-policies, so UPX is off by default. Set custom targets with `ARTEX_TARGETS`, and pass `--upx` explicitly when you have confirmed the target is compatible:
+policies, so UPX is off by default. Set custom targets with `SCOPEWEAVER_TARGETS`, and pass `--upx` explicitly when you have confirmed the target is compatible:
 
 ```bash
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -388,7 +368,7 @@ cp -r <unpacked>/skills ./ && cp <unpacked>/scopeweaver ./
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 # restart ./start.sh
 ```
 
@@ -404,7 +384,7 @@ extension. Reads are enabled by default, with task creation and pause/resume exp
 through configuration. The adapter uses the existing authenticated API and keeps ScopeWeaver's
 internal agents and model configuration intact.
 
-**Database** (`config.json`, or override with the environment variable `ARTEX_PG_DSN`):
+**Database** (`config.json`, or override with the environment variable `SCOPEWEAVER_PG_DSN`):
 
 ```json
 {
@@ -416,12 +396,9 @@ internal agents and model configuration intact.
 }
 ```
 
-> The configuration and environment keys keep the `ARTEX_*` prefix and the `artex` database defaults
-> for compatibility with upstream. Scripts also accept the `SCOPEWEAVER_*` aliases where noted.
-
 **LLM**: `export ANTHROPIC_API_KEY=sk-...` (or `OPENAI_API_KEY`), or set it on the UI's "LLM
-configuration" page. Optional: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` /
-`ARTEX_LLM_PROXY`. Each `SCOPEWEAVER_LLM_*` alias overrides its `ARTEX_LLM_*` counterpart; Ollama
+configuration" page. Optional: `SCOPEWEAVER_LLM_PROVIDER` / `SCOPEWEAVER_LLM_MODEL` / `SCOPEWEAVER_LLM_BASE_URL` /
+`SCOPEWEAVER_LLM_PROXY`; Ollama
 also accepts `CONTEXT_WINDOW_K`, `MAX_CONCURRENT`, `KEEP_ALIVE` and `MAX_TOKENS` suffixes
 ([full list](docs/llm-providers.md#environment-and-configuration)).
 
@@ -467,7 +444,7 @@ Demo mode only produces clearly labeled simulated records and does not touch rea
 ./dev.sh    # backend(:8787) + traffic proxy(:8788) + frontend next dev(:5173) → http://localhost:5173
 ```
 
-- Backend: `go run ./cmd/artex` (without `-tags embedui` the frontend is not embedded)
+- Backend: `go run ./cmd/scopeweaver` (without `-tags embedui` the frontend is not embedded)
 - Frontend: `cd web && npm run dev` (`/api` is reverse-proxied to the backend, with hot reload)
 - Tests: `go test ./...`
 - Mock preview (no backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
@@ -476,7 +453,7 @@ Demo mode only produces clearly labeled simulated records and does not touch rea
 
 ## Architecture
 
-ScopeWeaver (ARTEX under the hood) is an **LLM multi-agent autonomous penetration system**: a single
+ScopeWeaver is an **LLM multi-agent autonomous penetration system**: a single
 Go backend (with the Next.js frontend embedded) plus PostgreSQL. Agent capabilities come from the
 [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore` / `tool` / `permission` / `harness` /
 `memory` / `transcript`). The core is a **two-graph architecture**, with two autonomy mechanisms
@@ -681,56 +658,18 @@ own.
 
 ---
 
-## Provenance and changes
-
-ScopeWeaver is derived from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) at upstream commit
-`160fe13`. Changes in this standalone derivative:
-
-- **Product name**: "ARTEX" → "ScopeWeaver" in the user-visible documentation, scripts, and
-  distribution. The Go module (`github.com/Autumn-27/artex`), the build source path (`./cmd/artex`),
-  the `ARTEX_*` config/env keys, and the `artex` database defaults are **kept** for compatibility.
-- **Documentation language**: English is the default; maintained user/contributor guides have Korean,
-  Simplified Chinese, Traditional Chinese, Japanese and Spanish counterparts linked from each guide.
-- **Script language**: setup/build/start/update/reset-password/dev prompts default to English;
-  `SCOPEWEAVER_LANGUAGE` (`ARTEX_LANGUAGE` also works) selects `en`, `ko`, `zh-Hans`, `zh-Hant`,
-  `ja` or `es`. No network translation is used.
-- **Distribution**: the output binary is `scopeweaver`, release archives are
-  `scopeweaver-<version>-<os>-<arch>.zip`, the repository is
-  `https://github.com/cskwork/scopeweaver`, and container images target this repo's GHCR. Upstream's
-  Docker Hub image (`autumn27/artex`) is not used.
-- **ScopeWeaver release history**: standalone releases start at `v0.1.0`, with notes under
-  [log/](log/changelog-v0.1.0.md). Version tags trigger platform archives and container builds.
-  Docker Compose continues to build locally unless a published image is explicitly selected.
-
-The changelog translation in [CHANGELOG.md](CHANGELOG.md) describes the history of the **upstream
-ARTEX** project faithfully; it does not attribute those changes to ScopeWeaver.
-
-### Screenshots and localized assets
-
-The localized captures are in `screenshots/en/` and `screenshots/ko/`. They show the included demo
-fixtures on desktop and mobile. Original ARTEX screenshots elsewhere in `screenshots/` remain
-unchanged and credited to upstream.
-
----
-
 ## Credits
 
-- **Upstream**: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) — the project this derivative is
-  derived from. The original code and architecture are credited to its authors.
 - **Agent SDK**: [`norma`](https://github.com/Autumn-27/norma).
 - **Asset sync**: [ScopeSentry](https://github.com/Autumn-27/ScopeSentry).
 - **Approval-detail UI**: [AegisHook](https://github.com/RuoJi6/AegisHook).
 - **Reference**: [Cairn](https://github.com/oritera/Cairn).
-- **Upstream community**: the ARTEX authors run the WeChat public account **SecSentry**
-  (`screenshots/wx.png` is their QR code, kept as an upstream asset). This is the upstream project's
-  channel, not a ScopeWeaver channel.
 
 ---
 
 ## License and disclaimer
 
-> This section preserves the upstream license and the authors' usage restrictions and disclaimer,
-> translated faithfully from ARTEX. The terms are unchanged.
+Licensed under AGPL-3.0 (based on [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX); see [LICENSE](LICENSE) and [PROVENANCE](docs/PROVENANCE.md)).
 
 ### Open-source license
 
@@ -746,7 +685,7 @@ complete source code available to those users.**
 > The "usage restrictions" and "disclaimer" below are additional conditions and a serious statement
 > from the authors to users. Please observe them.
 
-**ARTEX is intended only for personal study, source-code research, and local technical validation. It
+**ScopeWeaver is intended only for personal study, source-code research, and local technical validation. It
 must not be used to launch real tests against any online system or website.**
 
 ### Permitted use

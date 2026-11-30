@@ -58,7 +58,7 @@ jobs:
       - name: Test adapter against real backend
         env:
           SCOPEWEAVER_ADAPTER_E2E: "1"
-          ARTEX_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_adapter_e2e?sslmode=disable
+          SCOPEWEAVER_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_adapter_e2e?sslmode=disable
         run: go test ./server -run '^TestAgentAdapterE2E$' -count=1 -v
   chat-browser:
     runs-on: ubuntu-latest
@@ -103,7 +103,7 @@ jobs:
           PGPORT: "5432"
           PGUSER: scopeweaver_test
           PGPASSWORD: test_only_password
-          ARTEX_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_test_chat_draft?sslmode=disable
+          SCOPEWEAVER_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_test_chat_draft?sslmode=disable
           SCOPEWEAVER_CHAT_E2E: "1"
           CHAT_E2E_SUITE: draft
         run: |
@@ -111,7 +111,7 @@ jobs:
           go test ./server -run '^TestChatControlsE2E$' -count=1 -timeout 12m -v
       - name: Verify chat controls, recovery, context and document paste
         env:
-          ARTEX_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_test_chat_browser?sslmode=disable
+          SCOPEWEAVER_TEST_DSN: postgres://scopeweaver_test:test_only_password@localhost:5432/scopeweaver_test_chat_browser?sslmode=disable
           SCOPEWEAVER_CHAT_E2E: "1"
           CHAT_E2E_SUITE: standard
         run: go test ./server -run '^TestChatControlsE2E$' -count=1 -timeout 21m -v
@@ -241,10 +241,10 @@ jobs:
           import (
             "log"
             "os"
-            "github.com/Autumn-27/artex/db"
+            "github.com/cskwork/scopeweaver/db"
           )
           func main() {
-            store, err := db.Open(os.Getenv("ARTEX_PG_DSN"))
+            store, err := db.Open(os.Getenv("SCOPEWEAVER_PG_DSN"))
             if err != nil { log.Fatal(err) }
             defer store.Close()
             if err := store.EnsureLLMUsageTable(); err != nil { log.Fatal(err) }
@@ -258,8 +258,8 @@ jobs:
             index=$((index + 1))
             database="scopeweaver_test_${index}"
             createdb "$database"
-            ARTEX_PG_DSN="postgres://${PGUSER}:${PGPASSWORD}@localhost:5432/${database}?sslmode=disable" "$RUNNER_TEMP/init-test-db"
-            if ! ARTEX_TEST_DSN="postgres://${PGUSER}:${PGPASSWORD}@localhost:5432/${database}?sslmode=disable" go test -p 1 "$package" -count=1 -v; then
+            SCOPEWEAVER_PG_DSN="postgres://${PGUSER}:${PGPASSWORD}@localhost:5432/${database}?sslmode=disable" "$RUNNER_TEMP/init-test-db"
+            if ! SCOPEWEAVER_TEST_DSN="postgres://${PGUSER}:${PGPASSWORD}@localhost:5432/${database}?sslmode=disable" go test -p 1 "$package" -count=1 -v; then
               status=1
             fi
             dropdb --force "$database"

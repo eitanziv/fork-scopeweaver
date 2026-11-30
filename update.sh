@@ -64,10 +64,10 @@ update_local(){
     (cd web && npm ci && npm run build:static)
     mkdir -p server/webui/dist
     cp -R web/out/. server/webui/dist/
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o scopeweaver ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o scopeweaver ./cmd/scopeweaver
   else
     info "$(msg 'npm unavailable: building backend only; run the frontend separately' 'npm이 없어 백엔드만 빌드합니다. 프런트엔드는 별도로 실행하세요' "npm 不可用：仅构建后端；请单独运行前端" "npm 無法使用：僅建置後端；請另行執行前端" "npm が利用できないため、バックエンドのみビルドします。フロントエンドは別途実行してください" "npm no está disponible: se compila solo el backend; ejecuta el frontend por separado")"
-    CGO_ENABLED=0 go build -o scopeweaver ./cmd/artex
+    CGO_ENABLED=0 go build -o scopeweaver ./cmd/scopeweaver
   fi
   info "$(msg 'Built ./scopeweaver. Restart the running process to apply the update.' './scopeweaver 빌드 완료. 실행 중인 프로세스를 재시작하여 적용하세요.' "已构建 ./scopeweaver。请重启运行中的进程以应用更新。" "已建置 ./scopeweaver。請重新啟動執行中的程序以套用更新。" "./scopeweaver をビルドしました。実行中のプロセスを再起動して更新を適用してください。" "Se ha compilado ./scopeweaver. Reinicia el proceso en ejecución para aplicar la actualización.")"
 }

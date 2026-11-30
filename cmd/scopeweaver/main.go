@@ -1,4 +1,4 @@
-// Command artex runs the ScopeWeaver backend: the PostgreSQL graph stores,
+// Command scopeweaver runs the ScopeWeaver backend: the PostgreSQL graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -8,7 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 	"log"
 	"net/http"
 	"os"
@@ -18,10 +18,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/selfupdate"
-	"github.com/Autumn-27/artex/server"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/config"
+	"github.com/cskwork/scopeweaver/selfupdate"
+	"github.com/cskwork/scopeweaver/server"
 )
 
 // version is the build version, injected at release time via
@@ -87,7 +87,7 @@ func run() (code int) {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf(locale.Text(locale.ServerDefault(), "[config] Configuration file: %s"), cfgPath)
 	} else {
-		log.Printf(locale.Text(locale.ServerDefault(), "[config] Configuration file: %s (not found; using ARTEX_PG_DSN only)"), cfgPath)
+		log.Printf(locale.Text(locale.ServerDefault(), "[config] Configuration file: %s (not found; using SCOPEWEAVER_PG_DSN only)"), cfgPath)
 	}
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

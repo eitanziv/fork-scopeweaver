@@ -15,13 +15,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/enrich"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/locale"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/cskwork/scopeweaver/agent"
+	pgdb "github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/enrich"
+	"github.com/cskwork/scopeweaver/guard"
+	"github.com/cskwork/scopeweaver/intercept"
+	"github.com/cskwork/scopeweaver/locale"
+	"github.com/cskwork/scopeweaver/traffic"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

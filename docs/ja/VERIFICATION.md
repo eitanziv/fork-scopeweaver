@@ -177,7 +177,7 @@ S18 は、指定した使い捨てデータベース内で S7 の専用スキー
 | 保存済み公開ツールシナリオ | S11：メインエージェント・プランナーのコールバック全10ケース合格。S12：過去の系譜、出典の来歴、無関係・間接の親の拒否が合格。S3：無効な kind・空白 summary の拒否、部分エラー、起点リンクの省略・空・null が合格 |
 | `go build ./...`、`go vet ./...`、差分の空白チェック | 合格 |
 
-`TestStockMetadataRuntimePostgres` と `TestEngineTerminalProofPersistsAuthenticReceipt` は、`scopeweaver_test_*` を選ぶ明示的な使い捨て `ARTEX_TEST_DSN` を要求します。データベースを所有するテストロールは、`make test-db` と同様に **NOCREATEDB** で構いません。各フィクスチャは自分の `stock_*` スキーマを作り、選択済みデータベースと他の接続オプションを保持したまま、プール内のすべての接続の `search_path` をそのスキーマだけに設定します。テストはストアを閉じてから、自分のスキーマだけを `CASCADE` で削除します。後処理のエラーは報告しますが、スキーマ削除自体は、漏れたアイドル接続を検出しません。`TestStockFixtureIsolationAndCleanup` は、複数のプール接続、親テーブルが見えないこととその保持、スキーマ削除を確認します。分離は `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2` で再現できます。本番データベースの権限とスキーマは変わりません。このフィクスチャ修正は、以前の子データベース・CREATE DATABASE 要件に取って代わります。
+`TestStockMetadataRuntimePostgres` と `TestEngineTerminalProofPersistsAuthenticReceipt` は、`scopeweaver_test_*` を選ぶ明示的な使い捨て `SCOPEWEAVER_TEST_DSN` を要求します。データベースを所有するテストロールは、`make test-db` と同様に **NOCREATEDB** で構いません。各フィクスチャは自分の `stock_*` スキーマを作り、選択済みデータベースと他の接続オプションを保持したまま、プール内のすべての接続の `search_path` をそのスキーマだけに設定します。テストはストアを閉じてから、自分のスキーマだけを `CASCADE` で削除します。後処理のエラーは報告しますが、スキーマ削除自体は、漏れたアイドル接続を検出しません。`TestStockFixtureIsolationAndCleanup` は、複数のプール接続、親テーブルが見えないこととその保持、スキーマ削除を確認します。分離は `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2` で再現できます。本番データベースの権限とスキーマは変わりません。このフィクスチャ修正は、以前の子データベース・CREATE DATABASE 要件に取って代わります。
 
 最初の S3 ハーネス試行は、無効な状態 `open` の hint を投入した際に失敗しました。合格した再実行の前に、製品やアサーションを変えず、フィクスチャを既存の `active` 状態に修正しました。最終の S7 セットアップも、他のテストが親データベースにデータを入れた後で2回合格しました。これらのチェックは契約と互換性の動作を確立するものであり、以前の実際の Flash の重複・タイムアウトの原因を示しません。このブランチでは、完全な `go test ./...`、フロントエンド・ブラウザーチェック、正確な候補の必須 CI ジョブ7件が未完了です。マージやリリースは主張しません。
 
@@ -330,13 +330,13 @@ PR を開く前に記録した `feat/ollama-native-flexible-providers` のロー
 <a id="running-database-backed-tests"></a>
 ## DB を使うテストの実行
 
-`db`、`server`、`agent` は PostgreSQL を必要とします。接続先は環境変数 `ARTEX_TEST_DSN` **のみ**から解決し、アプリ自身の DSN（`ARTEX_PG_DSN` / `config.json`）には戻りません。実行中アプリの本番 DB を `go test` が変更しないための意図した設計です。
+`db`、`server`、`agent` は PostgreSQL を必要とします。接続先は環境変数 `SCOPEWEAVER_TEST_DSN` **のみ**から解決し、アプリ自身の DSN（`SCOPEWEAVER_PG_DSN` / `config.json`）には戻りません。実行中アプリの本番 DB を `go test` が変更しないための意図した設計です。
 
-- **`ARTEX_TEST_DSN` が未設定** → DB を使うすべてのテストをスキップし、DB には
+- **`SCOPEWEAVER_TEST_DSN` が未設定** → DB を使うすべてのテストをスキップし、DB には
   触れません。
-- **`ARTEX_TEST_DSN` に使い捨て DB を設定** → その DB に対して実行します。
-- **`ARTEX_TEST_DSN` がアプリと同じ DB に解決**（同じホスト、
-  ポート、DB 名）→ 接続前に `refusing to run tests against the live database; point ARTEX_TEST_DSN at a throwaway DB` で即座に失敗します。
+- **`SCOPEWEAVER_TEST_DSN` に使い捨て DB を設定** → その DB に対して実行します。
+- **`SCOPEWEAVER_TEST_DSN` がアプリと同じ DB に解決**（同じホスト、
+  ポート、DB 名）→ 接続前に `refusing to run tests against the live database; point SCOPEWEAVER_TEST_DSN at a throwaway DB` で即座に失敗します。
 
 最も簡単な実行方法:
 
@@ -344,12 +344,12 @@ PR を開く前に記録した `feat/ollama-native-flexible-providers` のロー
 make test-db
 ```
 
-`make test-db`（`scripts/test-db.sh`）は、`sw_user_test` 所有の `scopeweaver_test_<pid>` を作成し、`ARTEX_TEST_DSN` を向け、`go test ./db/ ./server/ ./agent/ -count=1` を実行して、失敗時も終了時に削除します。ローカル PostgreSQL に合わせて `TEST_DB_ROLE`、`TEST_DB_HOST`、`TEST_DB_NAME` を上書きできます。DB 名は `scopeweaver_test_`（アダプター E2E は `scopeweaver_adapter_`）で始めてください。
+`make test-db`（`scripts/test-db.sh`）は、`sw_user_test` 所有の `scopeweaver_test_<pid>` を作成し、`SCOPEWEAVER_TEST_DSN` を向け、`go test ./db/ ./server/ ./agent/ -count=1` を実行して、失敗時も終了時に削除します。ローカル PostgreSQL に合わせて `TEST_DB_ROLE`、`TEST_DB_HOST`、`TEST_DB_NAME` を上書きできます。DB 名は `scopeweaver_test_`（アダプター E2E は `scopeweaver_adapter_`）で始めてください。
 
-自分で管理する DB で一部だけ実行する場合、`ARTEX_TEST_DSN` を設定し `go test` を直接呼びます:
+自分で管理する DB で一部だけ実行する場合、`SCOPEWEAVER_TEST_DSN` を設定し `go test` を直接呼びます:
 
 ```bash
-export ARTEX_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
+export SCOPEWEAVER_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
 go test ./server/ -run TestSomething -count=1
 ```
 

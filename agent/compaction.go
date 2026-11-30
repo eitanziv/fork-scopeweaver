@@ -20,14 +20,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 	"log"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/cskwork/scopeweaver/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 )

@@ -3,7 +3,7 @@ package intercept
 import (
 	"embed"
 	"encoding/json"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 )
 
 //go:embed prompt_zh-Hans.json prompt_zh-Hant.json prompt_ja.json prompt_es.json

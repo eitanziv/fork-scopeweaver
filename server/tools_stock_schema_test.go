@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/internal/dbtest"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/internal/dbtest"
+	"github.com/cskwork/scopeweaver/locale"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -30,7 +30,7 @@ func TestStockMetadataRuntimePostgres(t *testing.T) {
 	dsn := dbtest.DSN(t)
 	cfg, err := pgconn.ParseConfig(dsn)
 	if err != nil || !strings.HasPrefix(cfg.Database, "scopeweaver_test_") {
-		t.Fatal("ARTEX_TEST_DSN must select a disposable scopeweaver_test_* database")
+		t.Fatal("SCOPEWEAVER_TEST_DSN must select a disposable scopeweaver_test_* database")
 	}
 	childDSN, childSchema := proofCreateStockSchema(t, dsn)
 	pg, err := db.Open(childDSN)
@@ -221,7 +221,7 @@ func TestStockFixtureIsolationAndCleanup(t *testing.T) {
 	parentDSN := dbtest.DSN(t)
 	parentConfig, err := pgconn.ParseConfig(parentDSN)
 	if err != nil || !strings.HasPrefix(parentConfig.Database, "scopeweaver_test_") {
-		t.Fatal("ARTEX_TEST_DSN must select disposable scopeweaver_test_* database")
+		t.Fatal("SCOPEWEAVER_TEST_DSN must select disposable scopeweaver_test_* database")
 	}
 	ctx := context.Background()
 	parent, err := pgx.Connect(ctx, parentDSN)
@@ -290,7 +290,7 @@ func proofCreateStockSchema(t *testing.T, parentDSN string) (string, string) {
 	t.Helper()
 	parentConfig, err := pgconn.ParseConfig(parentDSN)
 	if err != nil || !strings.HasPrefix(parentConfig.Database, "scopeweaver_test_") {
-		t.Fatal("ARTEX_TEST_DSN must select disposable scopeweaver_test_* database")
+		t.Fatal("SCOPEWEAVER_TEST_DSN must select disposable scopeweaver_test_* database")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

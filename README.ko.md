@@ -10,14 +10,7 @@ LLM 멀티 에이전트 기반 자율 침투 테스트 시스템 (Go 백엔드 +
 
 ---
 
-> **이 프로젝트에 대하여.** ScopeWeaver는 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)의
-> 커밋 `160fe13`을 바탕으로 만든 독립 파생 프로젝트입니다. 원본 코드와 아키텍처를 유지하면서
-> 제품 이름, 영어/한국어 화면과 메시지, 문서, 배포 대상을 변경합니다.
-> 변경 날짜는 **2026-10-02**이며 릴리스 태그가 아닙니다.
-> [출처와 변경 사항](docs/ko/PROVENANCE.md), [라이선스와 면책 조항](#라이선스와-면책-조항)을 참고하세요.
->
-> **사용 권한.** 이 도구는 보안 테스트 도구입니다. 본인이 소유했거나 명시적으로 테스트를 허가받은
-> 시스템에만 사용하세요. 업스트림의 사용 제한이 그대로 적용됩니다 — 아래에서 확인하세요.
+> **사용 권한.** ScopeWeaver는 보안 테스트 도구입니다. 본인이 소유했거나 명시적으로 테스트를 허가받은 시스템에만 사용하세요. 자세한 제한은 [라이선스와 면책 조항](#라이선스와-면책-조항)을 확인하세요.
 
 ---
 
@@ -29,7 +22,7 @@ LLM 멀티 에이전트 기반 자율 침투 테스트 시스템 (Go 백엔드 +
 `zh-TW`, `zh-HK`, `zh-MO`는 번체로 일치하며 명시된 Hant는 간체 지역과 결합해도 번체를
 유지합니다. 일본어와 스페인어 지역 태그는 `ja`와 `es`로 일치합니다. 지원하지 않는 언어는 다음 설정을
 사용합니다. [기여자 언어 안내](web/src/i18n/README.ko.md)를 참고하세요. 서버의 저장된 기본값은 시스템 설정의
-`language`이고 환경 대안은 `SCOPEWEAVER_LANGUAGE` 또는 `ARTEX_LANGUAGE`입니다. 운영체제
+`language`이고 환경 대안은 `SCOPEWEAVER_LANGUAGE`입니다. 운영체제
 `LANG`은 앱 언어를 선택하지 않습니다.
 
 요청은 `lang`, 지원하는 `Accept-Language`, `scopeweaver_locale` 쿠키, 서버 기본값 순으로
@@ -56,9 +49,6 @@ LLM 멀티 에이전트 기반 자율 침투 테스트 시스템 (Go 백엔드 +
 | ![한국어 대시보드](screenshots/ko/dashboard.png) | ![한국어 작업 목록](screenshots/ko/tasks.png) |
 | 발견 사항 | 설정 |
 | ![한국어 발견 사항](screenshots/ko/findings.png) | ![한국어 설정](screenshots/ko/settings.png) |
-
-기존 중국어 스크린샷은 [screenshots 디렉터리](screenshots)에 보존했으며 출처는
-[업스트림 ARTEX](https://github.com/Autumn-27/ARTEX/tree/160fe13c243be361eeac5408c40a96e824fa842c/screenshots)입니다.
 
 ---
 
@@ -156,7 +146,7 @@ cd scopeweaver
 실행되면 **http://localhost:8787**을 엽니다 (첫 방문은 관리자 비밀번호를 설정하는 `/setup`으로
 연결됩니다).
 
-> 스크립트 안내는 기본이 영어입니다. `SCOPEWEAVER_LANGUAGE`(또는 `ARTEX_LANGUAGE`)에
+> 스크립트 안내는 기본이 영어입니다. `SCOPEWEAVER_LANGUAGE`에
 > `en`, `ko`, `zh-Hans`, `zh-Hant`, `ja`, `es` 중 하나를 설정하세요. 예:
 > `SCOPEWEAVER_LANGUAGE=ko ./install.sh`. `y/n` 같은 응답과 명령·플래그 이름은 그대로 사용합니다.
 
@@ -223,13 +213,12 @@ cp config.example.json config.json   # 데이터베이스 연결 정보 입력
    ```powershell
    if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
    ```
-   시작 로그의 `[config] Configuration file:` 줄이 실제 사용 중인 파일을 보여 줍니다. `SCOPEWEAVER_CONFIG`
-   (다음으로 `ARTEX_CONFIG`)가 다른 파일을 선택할 수 있고, `ARTEX_PG_DSN` 또는 `database.dsn`이 필드보다
+   시작 로그의 `[config] Configuration file:` 줄이 실제 사용 중인 파일을 보여 줍니다. `SCOPEWEAVER_CONFIG`가 다른 파일을 선택할 수 있고, `SCOPEWEAVER_PG_DSN` 또는 `database.dsn`이 필드보다
    우선합니다. 예제의 `database.password`는 비어 있습니다. 서버가 비밀번호 인증을 요구하면 방금 확인한
    비밀번호를 넣으세요(또는 `PGPASSWORD`/pgpass처럼 이미 동작하는 방식을 유지). 비밀번호, 전체 DSN, 설정
    파일은 공유하지 마세요.
 6. `skill_dir`에 `/opt/scopeweaver/skills` 같은 Unix 경로를 복사했다면 `""`로 비우거나 필드를 제거해
-   옆의 `skills\` 폴더를 쓰게 하세요. 의도한 사용자 지정 경로는 유지하세요. `ARTEX_SKILL_DIR`이 설정보다
+   옆의 `skills\` 폴더를 쓰게 하세요. 의도한 사용자 지정 경로는 유지하세요. `SCOPEWEAVER_SKILL_DIR`이 설정보다
    우선하므로, `[config] Skill directory:` 로그 줄이 여전히 잘못된 경로라면 이 환경 변수를 확인하세요.
 7. `.\start.bat`를 실행하세요. 시작 과정에서 설정된 데이터베이스가 없으면 만들 수 있고 스키마를
    초기화하므로 `dbname`이 정확해야 합니다. 관련 없는 데이터베이스나 운영 데이터베이스를 가리키지 마세요.
@@ -248,12 +237,9 @@ cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -R web/out/. server/webui/dist/
 # 3) 빌드 (embedui 태그가 프런트엔드를 내장)
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 ./start.sh
 ```
-
-> 업스트림 호환을 위해 빌드 소스 경로는 `./cmd/artex`, Go 모듈은 `github.com/Autumn-27/artex`로
-> 유지합니다. 출력 바이너리 이름만 `scopeweaver`입니다.
 
 ### 방법 5: 크로스 플랫폼 릴리스 아카이브 빌드
 
@@ -270,11 +256,11 @@ CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
 ```
 
 UPX로 압축한 자가 압축 해제 바이너리는 일부 Linux 커널·가상화·보안 정책과 충돌할 수 있어 기본으로
-꺼져 있습니다. 대상을 바꾸려면 `ARTEX_TARGETS`를 쓰고, 대상이
+꺼져 있습니다. 대상을 바꾸려면 `SCOPEWEAVER_TARGETS`를 쓰고, 대상이
 호환됨을 확인했을 때만 `--upx`를 명시적으로 넘기세요.
 
 ```bash
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -382,7 +368,7 @@ cp -r <풀어낸_디렉터리>/skills ./ && cp <풀어낸_디렉터리>/scopewea
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 # ./start.sh 재시작
 ```
 
@@ -397,7 +383,7 @@ Claude Code, Codex와 Pi는 [에이전트 어댑터](docs/ko/agent-adapter.md)�
 Pi는 전용 확장을 사용합니다. 기본값은 읽기 전용이며, 작업 생성과 일시정지·재개는 설정에서
 명시적으로 활성화합니다. 기존 인증 API를 사용하고 ScopeWeaver 내부 에이전트와 모델 설정을 유지합니다.
 
-**데이터베이스** (`config.json`, 또는 환경 변수 `ARTEX_PG_DSN`으로 덮어쓰기):
+**데이터베이스** (`config.json`, 또는 환경 변수 `SCOPEWEAVER_PG_DSN`으로 덮어쓰기):
 
 ```json
 {
@@ -409,12 +395,9 @@ Pi는 전용 확장을 사용합니다. 기본값은 읽기 전용이며, 작업
 }
 ```
 
-> 설정과 환경 변수 키는 업스트림 호환을 위해 `ARTEX_*` 접두사와 `artex` 데이터베이스 기본값을
-> 유지합니다. 스크립트는 명시된 곳에서 `SCOPEWEAVER_*` 별칭도 받습니다.
-
 **LLM**: `export ANTHROPIC_API_KEY=sk-...`(또는 `OPENAI_API_KEY`), 또는 UI의 "LLM 설정"
-페이지에서 입력합니다. 선택: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` /
-`ARTEX_LLM_PROXY`. `SCOPEWEAVER_LLM_*` 별칭은 같은 이름의 `ARTEX_LLM_*`보다 우선합니다. Ollama는
+페이지에서 입력합니다. 선택: `SCOPEWEAVER_LLM_PROVIDER` / `SCOPEWEAVER_LLM_MODEL` / `SCOPEWEAVER_LLM_BASE_URL` /
+`SCOPEWEAVER_LLM_PROXY`. Ollama는
 `CONTEXT_WINDOW_K`, `MAX_CONCURRENT`, `KEEP_ALIVE`, `MAX_TOKENS` 접미사도 받습니다
 ([전체 목록](docs/ko/llm-providers.md#환경-변수와-설정-파일)).
 
@@ -460,7 +443,7 @@ LLM을 쓰며, 바인딩이 없으면 전역 활성 설정을 씁니다. 재검�
 ./dev.sh    # 백엔드(:8787) + 트래픽 프록시(:8788) + 프런트엔드 next dev(:5173) → http://localhost:5173
 ```
 
-- 백엔드: `go run ./cmd/artex` (`-tags embedui` 없이 실행하면 프런트엔드는 내장되지 않음)
+- 백엔드: `go run ./cmd/scopeweaver` (`-tags embedui` 없이 실행하면 프런트엔드는 내장되지 않음)
 - 프런트엔드: `cd web && npm run dev` (`/api`는 백엔드로 리버스 프록시, 핫 리로드 포함)
 - 테스트: `go test ./...`
 - Mock 미리보기(백엔드 없이): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
@@ -469,7 +452,7 @@ LLM을 쓰며, 바인딩이 없으면 전역 활성 설정을 씁니다. 재검�
 
 ## 아키텍처
 
-ScopeWeaver(내부는 ARTEX)는 **LLM 멀티 에이전트 기반 자율 침투 시스템**입니다. 단일 Go
+ScopeWeaver는 **LLM 멀티 에이전트 기반 자율 침투 시스템**입니다. 단일 Go
 백엔드(Next.js 프런트엔드 내장) + PostgreSQL로 구성되며, 에이전트 능력은
 [`norma`](https://github.com/Autumn-27/norma) SDK(`agentcore` / `tool` / `permission` /
 `harness` / `memory` / `transcript`)에서 옵니다. 핵심은 **이중 그래프 아키텍처**이고, 그 둘레에
@@ -669,56 +652,18 @@ flowchart TB
 
 ---
 
-## 출처와 변경 사항
-
-ScopeWeaver는 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)의 업스트림 커밋 `160fe13`에서
-파생되었습니다. 이 독립 파생 프로젝트의 변경 사항:
-
-- **제품 이름**: 사용자에게 보이는 문서·스크립트·배포에서 "ARTEX" → "ScopeWeaver". Go
-  모듈(`github.com/Autumn-27/artex`), 빌드 소스 경로(`./cmd/artex`), `ARTEX_*` 설정/환경 키,
-  `artex` 데이터베이스 기본값은 호환을 위해 **유지**합니다.
-- **문서 언어**: 영어가 기본이며, 유지 관리하는 사용자·기여자 안내에는 한국어, 간체 중국어, 번체 중국어,
-  일본어, 스페인어 번역이 있습니다. 각 안내의 언어 링크를 이용하세요.
-- **스크립트 언어**: 설치/빌드/시작/업데이트/비밀번호 재설정/개발 안내는 기본이 영어이며,
-  `SCOPEWEAVER_LANGUAGE`(`ARTEX_LANGUAGE`도 동작)로 `en`, `ko`, `zh-Hans`, `zh-Hant`,
-  `ja`, `es`를 선택합니다. 네트워크 번역은 쓰지 않습니다.
-- **배포**: 출력 바이너리는 `scopeweaver`, 릴리스 아카이브는
-  `scopeweaver-<version>-<os>-<arch>.zip`, 저장소는 `https://github.com/cskwork/scopeweaver`,
-  컨테이너 이미지는 이 저장소의 GHCR을 대상으로 합니다. 업스트림의 Docker Hub
-  이미지(`autumn27/artex`)는 쓰지 않습니다.
-- **ScopeWeaver 릴리스 이력**: 독립 릴리스는 `v0.1.0`부터 시작하며
-  [log/](log/changelog-v0.1.0.md)에 변경 사항을 기록합니다. 버전 태그는 플랫폼 아카이브와 컨테이너 빌드를 실행합니다.
-  Docker Compose는 공개 이미지를 명시적으로 지정하지 않으면 로컬에서 빌드합니다.
-
-[CHANGELOG.ko.md](CHANGELOG.ko.md)의 변경 이력 번역은 **업스트림 ARTEX** 프로젝트의 역사를 충실히
-서술하며, 그 변경들을 ScopeWeaver의 것으로 돌리지 않습니다.
-
-### 스크린샷과 현지화 자산
-
-영어와 한국어 화면은 각각 `screenshots/en/`, `screenshots/ko/`에 있습니다. 포함된 데모 데이터를
-데스크톱과 모바일에서 캡처했습니다. `screenshots/`의 나머지 원본 ARTEX 화면은 변경하지 않고
-업스트림 출처를 밝혀 보존했습니다.
-
----
-
 ## 크레딧
 
-- **업스트림**: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) — 이 독립 프로젝트가 파생된
-  프로젝트. 모든 코드와 아키텍처는 그들의 것입니다.
 - **에이전트 SDK**: [`norma`](https://github.com/Autumn-27/norma).
 - **자산 동기화**: [ScopeSentry](https://github.com/Autumn-27/ScopeSentry).
 - **승인 상세 UI**: [AegisHook](https://github.com/RuoJi6/AegisHook).
 - **참고**: [Cairn](https://github.com/oritera/Cairn).
-- **업스트림 커뮤니티**: ARTEX 저자들은 WeChat 공개 계정 **SecSentry**를 운영합니다
-  (`screenshots/wx.png`는 그들의 QR 코드로, 업스트림 자산으로 유지). 이는 업스트림 프로젝트의
-  채널이며 ScopeWeaver의 채널이 아닙니다.
 
 ---
 
 ## 라이선스와 면책 조항
 
-> 이 절은 업스트림의 라이선스와 저자의 사용 제한·면책 조항을 ARTEX에서 충실히 번역해 보존한
-> 것입니다. 조항은 변경되지 않았습니다.
+AGPL-3.0 라이선스입니다([Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) 기반; [LICENSE](LICENSE) 및 [PROVENANCE](docs/ko/PROVENANCE.md) 참고).
 
 ### 오픈소스 라이선스
 
@@ -733,7 +678,7 @@ ScopeWeaver는 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)의 업스�
 > 제한"과 "면책 조항"은 저자가 사용자에게 추가로 요구하는 약정이자 엄중한 선언입니다. 반드시
 > 준수하세요.
 
-**ARTEX는 개인 학습, 코드 연구, 로컬 기술 검증에만 쓰도록 만들어졌으며, 어떤 온라인 시스템이나
+**ScopeWeaver는 개인 학습, 코드 연구, 로컬 기술 검증에만 쓰도록 만들어졌으며, 어떤 온라인 시스템이나
 웹사이트에도 실제 테스트를 가하는 데 써서는 안 됩니다.**
 
 ### 허용 범위

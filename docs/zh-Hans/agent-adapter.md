@@ -143,10 +143,10 @@ npm run check
 
 ```sh
 SCOPEWEAVER_ADAPTER_E2E=1 \
-ARTEX_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
+SCOPEWEAVER_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
 go test ./server -run '^TestAgentAdapterE2E$' -count=1 -v
 ```
 
 
 
-测试主体在未设置 `SCOPEWEAVER_ADAPTER_E2E=1` 时会跳过；启用后，若 `ARTEX_TEST_DSN` 未设置或为空白，也会跳过。跳过不代表完成 E2E 验证。包的数据库保护检查会在测试执行前拒绝与已配置的实际应用数据库相同的 DSN。明确启用并配置数据库后，格式无效的 DSN、不符合 `scopeweaver_adapter_*` 的数据库名称及无法连接的 PostgreSQL 都会导致失败。测试不会用模拟对象替代真实依赖。 GitHub Actions 以专用可抛弃 PostgreSQL 服务重复这些检查。MCP 协议测试证明共用界面兼容，并不宣称已运行付费 Claude／Codex／Pi 模型会话。
+测试主体在未设置 `SCOPEWEAVER_ADAPTER_E2E=1` 时会跳过；启用后，若 `SCOPEWEAVER_TEST_DSN` 未设置或为空白，也会跳过。跳过不代表完成 E2E 验证。包的数据库保护检查会在测试执行前拒绝与已配置的实际应用数据库相同的 DSN。明确启用并配置数据库后，格式无效的 DSN、不符合 `scopeweaver_adapter_*` 的数据库名称及无法连接的 PostgreSQL 都会导致失败。测试不会用模拟对象替代真实依赖。 GitHub Actions 以专用可抛弃 PostgreSQL 服务重复这些检查。MCP 协议测试证明共用界面兼容，并不宣称已运行付费 Claude／Codex／Pi 模型会话。

@@ -10,20 +10,7 @@ Sistema autónomo multiagente de pruebas de penetración con LLM (backend Go + f
 
 ---
 
-> **Sobre este proyecto.** ScopeWeaver es una obra derivada de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX),
-> con nueva marca y traducción al inglés y coreano. Se construyó a partir del commit original `160fe13`.
-
-Fecha de modificación: **2026-10-02**. Consulta [procedencia y cambios](docs/es/PROVENANCE.md); no es una etiqueta de versión.
-
-[Estado de verificación y limitaciones conocidas](docs/es/VERIFICATION.md).
-
-> El código y la arquitectura proceden de ARTEX. Esta obra derivada independiente cambia el
-> nombre del producto, la interfaz y mensajes en inglés/coreano, la documentación y los destinos de distribución. Consulta [Procedencia y cambios](#procedencia-y-cambios)
-> para ver todas las diferencias con el original y [Licencia y exención de responsabilidad](#licencia-y-exención-de-responsabilidad)
-> para los términos, que no cambian (AGPL-3.0).
->
-> **Autorización.** Esta es una herramienta de pruebas de seguridad. Úsala solo contra sistemas propios o
-> que tengas autorización explícita para probar. Las restricciones de uso originales siguen vigentes; léelas abajo.
+> **Autorización.** ScopeWeaver es una herramienta de pruebas de seguridad. Úsala solo contra sistemas propios o con autorización explícita — consulta [Licencia y exención de responsabilidad](#licencia-y-exención-de-responsabilidad).
 
 ---
 
@@ -36,7 +23,7 @@ con una región tradicional. `zh-TW`, `zh-HK` y `zh-MO` seleccionan chino tradic
 las etiquetas Hant explícitas conservan su escritura incluso con una región simplificada. Las etiquetas regionales de japonés y español
 se resuelven a `ja` y `es`. Los idiomas no compatibles pasan a la siguiente preferencia. Consulta la
 [guía de idiomas para colaboradores](docs/es/i18n.md). El valor predeterminado persistente del servidor es
-`language` en los ajustes del sistema; `SCOPEWEAVER_LANGUAGE` (o `ARTEX_LANGUAGE`) proporciona la alternativa del
+`language` en los ajustes del sistema; `SCOPEWEAVER_LANGUAGE` proporciona la alternativa del
 entorno. `LANG` del sistema operativo no selecciona el idioma de la aplicación.
 
 Las solicitudes priorizan `lang`, después las preferencias compatibles de `Accept-Language`, la cookie `scopeweaver_locale`
@@ -62,9 +49,6 @@ y la [vista móvil](screenshots/en/mobile.png).
 | ![Panel en inglés](screenshots/en/dashboard.png) | ![Lista de tareas en inglés](screenshots/en/tasks.png) |
 | Hallazgos | Ajustes |
 | ![Hallazgos en inglés](screenshots/en/findings.png) | ![Ajustes en inglés](screenshots/en/settings.png) |
-
-Las capturas originales en chino permanecen en [el directorio de capturas](screenshots), con atribución a
-[ARTEX original](https://github.com/Autumn-27/ARTEX/tree/160fe13c243be361eeac5408c40a96e824fa842c/screenshots).
 
 ---
 
@@ -156,7 +140,7 @@ El script detecta (y opcionalmente instala) Docker y permite elegir **① todo e
 Una vez iniciado, abre **http://localhost:8787** (la primera visita lleva a `/setup` para establecer la contraseña
 de administrador).
 
-> Las indicaciones de los scripts usan inglés por defecto. Establece `SCOPEWEAVER_LANGUAGE` (o `ARTEX_LANGUAGE`) en
+> Las indicaciones de los scripts usan inglés por defecto. Establece `SCOPEWEAVER_LANGUAGE` en
 > `en`, `ko`, `zh-Hans`, `zh-Hant`, `ja` o `es`, por ejemplo `SCOPEWEAVER_LANGUAGE=ko ./install.sh`.
 > Los tokens de respuesta como `y/n` y los nombres de comandos/opciones no cambian.
 
@@ -226,13 +210,13 @@ supervisor reintenta (de 1 s hasta 60 s). Cambiar solo el puerto no instala ni i
    if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
    ```
    La línea de registro de arranque `[config] Configuration file:` indica el archivo en uso.
-   `SCOPEWEAVER_CONFIG` (y después `ARTEX_CONFIG`) puede seleccionar otro archivo, y `ARTEX_PG_DSN` o
+   `SCOPEWEAVER_CONFIG` puede seleccionar otro archivo, y `SCOPEWEAVER_PG_DSN` o
    `database.dsn` tienen prioridad sobre los campos. El `database.password` del ejemplo está vacío; si el
    servidor exige autenticación por contraseña, pon la contraseña que acabas de probar (o conserva un
    mecanismo que ya funcione, como `PGPASSWORD`/pgpass). Nunca compartas contraseñas, DSN completos ni el
    archivo de configuración.
 6. Si `skill_dir` contiene una ruta Unix copiada como `/opt/scopeweaver/skills`, déjalo en `""` o elimínalo
-   para usar la carpeta `skills\` contigua; conserva una ruta personalizada intencionada. `ARTEX_SKILL_DIR`
+   para usar la carpeta `skills\` contigua; conserva una ruta personalizada intencionada. `SCOPEWEAVER_SKILL_DIR`
    tiene prioridad sobre la configuración: revísala si la línea `[config] Skill directory:` sigue mostrando
    una ruta incorrecta.
 7. Ejecuta `.\start.bat`. El arranque puede crear la base de datos configurada si falta e inicializa su
@@ -254,12 +238,9 @@ cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -R web/out/. server/webui/dist/
 # 3) build (the embedui tag embeds the frontend)
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 ./start.sh
 ```
-
-> La ruta fuente de compilación sigue siendo `./cmd/artex` y el módulo Go sigue siendo `github.com/Autumn-27/artex`
-> por compatibilidad con el original. Solo el binario de salida se llama `scopeweaver`.
 
 ### Opción 5: compilar archivos de distribución multiplataforma
 
@@ -275,10 +256,10 @@ Los archivos incluyen `THIRD_PARTY_NOTICES.txt`; las imágenes de contenedor con
 ```
 
 Los binarios autoextraíbles comprimidos con UPX pueden ser incompatibles con algunos kernels Linux, virtualización o políticas de
-seguridad, por lo que UPX está desactivado por defecto. Configura destinos con `ARTEX_TARGETS` y pasa `--upx` explícitamente cuando hayas confirmado la compatibilidad del destino:
+seguridad, por lo que UPX está desactivado por defecto. Configura destinos con `SCOPEWEAVER_TARGETS` y pasa `--upx` explícitamente cuando hayas confirmado la compatibilidad del destino:
 
 ```bash
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -387,7 +368,7 @@ cp -r <unpacked>/skills ./ && cp <unpacked>/scopeweaver ./
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 # restart ./start.sh
 ```
 
@@ -403,7 +384,7 @@ nativa. Las lecturas están activadas por defecto; la creación y pausa/reanudac
 mediante configuración. El adaptador usa la API autenticada existente y conserva los agentes internos
 y la configuración de modelos de ScopeWeaver.
 
-**Base de datos** (`config.json` o sustituir con la variable de entorno `ARTEX_PG_DSN`):
+**Base de datos** (`config.json` o sustituir con la variable de entorno `SCOPEWEAVER_PG_DSN`):
 
 ```json
 {
@@ -415,12 +396,9 @@ y la configuración de modelos de ScopeWeaver.
 }
 ```
 
-> Las claves de configuración y entorno conservan el prefijo `ARTEX_*` y los valores de base de datos `artex`
-> por compatibilidad con el original. Los scripts también aceptan los alias `SCOPEWEAVER_*` donde se indica.
-
 **LLM**: `export ANTHROPIC_API_KEY=sk-...` (u `OPENAI_API_KEY`), o configúralo en la página «Configuración
-LLM» de la interfaz. Opcionales: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` /
-`ARTEX_LLM_PROXY`. Cada alias `SCOPEWEAVER_LLM_*` prevalece sobre su equivalente `ARTEX_LLM_*`; Ollama
+LLM» de la interfaz. Opcionales: `SCOPEWEAVER_LLM_PROVIDER` / `SCOPEWEAVER_LLM_MODEL` / `SCOPEWEAVER_LLM_BASE_URL` /
+`SCOPEWEAVER_LLM_PROXY`; Ollama
 también acepta los sufijos `CONTEXT_WINDOW_K`, `MAX_CONCURRENT`, `KEEP_ALIVE` y `MAX_TOKENS`
 ([lista completa](docs/es/llm-providers.md#entorno-y-configuración)).
 
@@ -466,7 +444,7 @@ El modo demostración solo produce registros simulados claramente etiquetados y 
 ./dev.sh    # backend(:8787) + traffic proxy(:8788) + frontend next dev(:5173) → http://localhost:5173
 ```
 
-- Backend: `go run ./cmd/artex` (sin `-tags embedui`, el frontend no se integra)
+- Backend: `go run ./cmd/scopeweaver` (sin `-tags embedui`, el frontend no se integra)
 - Frontend: `cd web && npm run dev` (`/api` se redirige al backend mediante proxy inverso, con recarga en caliente)
 - Pruebas: `go test ./...`
 - Vista previa simulada (sin backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
@@ -475,7 +453,7 @@ El modo demostración solo produce registros simulados claramente etiquetados y 
 
 ## Arquitectura
 
-ScopeWeaver (ARTEX internamente) es un **sistema autónomo multiagente de penetración con LLM**: un único
+ScopeWeaver es un **sistema autónomo multiagente de penetración con LLM**: un único
 backend Go (con frontend Next.js integrado) más PostgreSQL. Las capacidades de agentes proceden del SDK
 [`norma`](https://github.com/Autumn-27/norma) (`agentcore` / `tool` / `permission` / `harness` /
 `memory` / `transcript`). El núcleo es una **arquitectura de dos grafos**, con dos mecanismos de autonomía
@@ -680,56 +658,18 @@ pasos.
 
 ---
 
-## Procedencia y cambios
-
-ScopeWeaver deriva de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) en el commit original
-`160fe13`. Cambios de esta obra derivada independiente:
-
-- **Nombre del producto**: «ARTEX» → «ScopeWeaver» en documentación visible al usuario, scripts y
-  distribución. El módulo Go (`github.com/Autumn-27/artex`), la ruta de compilación (`./cmd/artex`),
-  las claves de configuración/entorno `ARTEX_*` y los valores de BD `artex` se **conservan** por compatibilidad.
-- **Idioma de documentación**: inglés por defecto; las guías mantenidas de usuarios/colaboradores tienen ediciones en coreano,
-  chino simplificado, chino tradicional, japonés y español enlazadas desde cada guía.
-- **Idioma de scripts**: las indicaciones de configuración/compilación/inicio/actualización/restablecimiento de contraseña/desarrollo usan inglés por defecto;
-  `SCOPEWEAVER_LANGUAGE` (también funciona `ARTEX_LANGUAGE`) selecciona `en`, `ko`, `zh-Hans`, `zh-Hant`,
-  `ja` o `es`. No se usa traducción por red.
-- **Distribución**: el binario de salida es `scopeweaver`, los archivos de versión son
-  `scopeweaver-<version>-<os>-<arch>.zip`, el repositorio es
-  `https://github.com/cskwork/scopeweaver` y las imágenes de contenedor se dirigen al GHCR de este repositorio. No se usa la
-  imagen Docker Hub original (`autumn27/artex`).
-- **Historial de versiones de ScopeWeaver**: las versiones independientes empiezan en `v0.1.0`, con notas en
-  [log/](log/changelog-v0.1.0.md). Las etiquetas de versión activan archivos de plataforma y compilaciones de contenedor.
-  Docker Compose sigue compilando localmente salvo que se seleccione explícitamente una imagen publicada.
-
-La traducción del registro de cambios en [CHANGELOG.md](CHANGELOG.md) describe fielmente la historia del proyecto **ARTEX
-original**; no atribuye esos cambios a ScopeWeaver.
-
-### Capturas y recursos localizados
-
-Las capturas localizadas están en `screenshots/en/` y `screenshots/ko/`. Muestran los datos de demostración
-incluidos en escritorio y móvil. Las capturas originales de ARTEX en otros lugares de `screenshots/` permanecen
-sin cambios y con atribución al original.
-
----
-
 ## Agradecimientos
 
-- **Original**: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), el proyecto del que deriva esta
-  obra. El código y la arquitectura originales se atribuyen a sus autores.
 - **SDK de agentes**: [`norma`](https://github.com/Autumn-27/norma).
 - **Sincronización de activos**: [ScopeSentry](https://github.com/Autumn-27/ScopeSentry).
-- **Interfaz de detalles de aprobación**: [AegisHook](https://github.com/RuoJi6/AegisHook).
+- **UI de detalle de aprobaciones**: [AegisHook](https://github.com/RuoJi6/AegisHook).
 - **Referencia**: [Cairn](https://github.com/oritera/Cairn).
-- **Comunidad original**: los autores de ARTEX gestionan la cuenta pública de WeChat **SecSentry**
-  (`screenshots/wx.png` es su código QR, conservado como recurso original). Es el canal del proyecto
-  original, no un canal de ScopeWeaver.
 
 ---
 
 ## Licencia y exención de responsabilidad
 
-> Esta sección conserva la licencia original y las restricciones de uso y exención de responsabilidad de sus autores,
-> traducidas fielmente de ARTEX. Los términos no cambian.
+Licencia AGPL-3.0 (basado en [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX); ver [LICENSE](LICENSE) y [PROVENANCE](docs/es/PROVENANCE.md)).
 
 ### Licencia de código abierto
 
@@ -745,7 +685,7 @@ código fuente correspondiente completo.**
 > Las «restricciones de uso» y la «exención de responsabilidad» siguientes son condiciones adicionales y una declaración seria
 > de los autores a los usuarios. Respétalas.
 
-**ARTEX está destinado solo al estudio personal, investigación del código fuente y validación técnica local. No
+**ScopeWeaver está destinado solo al estudio personal, investigación del código fuente y validación técnica local. No
 debe usarse para lanzar pruebas reales contra ningún sistema o sitio web en línea.**
 
 ### Uso permitido

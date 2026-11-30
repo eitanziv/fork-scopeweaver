@@ -34,7 +34,7 @@
 | TypeScript와 운영 빌드 | 통과 | `npx tsc --noEmit`、`npm run build` |
 | 새 프런트엔드 모듈 Biome | 통과 | `biome check`, 새 모듈 세 개 |
 
-`ARTEX_PG_DSN`을 운영 DB가 아닌 별도 폐기 가능한 DB로 지정하여 자동 검사를 재현합니다:
+`SCOPEWEAVER_PG_DSN`을 운영 DB가 아닌 별도 폐기 가능한 DB로 지정하여 자동 검사를 재현합니다:
 
 ```sh
 go test -race ./agent ./db ./server ./sidequestion ./llmrec ./llmpool \

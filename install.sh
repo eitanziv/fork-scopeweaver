@@ -170,10 +170,10 @@ JSON
     ( cd web && npm ci && npm run build:static )
     mkdir -p server/webui && rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info "$(msg 'Compiling the single binary with the frontend embedded…' '프런트엔드가 내장된 단일 바이너리를 컴파일합니다…' "正在编译内嵌前端的单一二进制文件…" "正在編譯內嵌前端的單一執行檔…" "フロントエンドを埋め込んだ単一バイナリをコンパイルしています…" "Compilando un único binario con el frontend integrado…")"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o scopeweaver ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o scopeweaver ./cmd/scopeweaver
   else
     warn "$(msg 'npm not found: building the backend WITHOUT the embedded frontend (run npm run dev for the frontend)' 'npm을 찾지 못함: 프런트엔드 미내장 백엔드를 빌드합니다 (프런트엔드는 따로 npm run dev)' "未找到 npm：仅构建不含前端的后端（请运行 npm run dev 启动前端）" "找不到 npm：僅建置未內嵌前端的後端（請執行 npm run dev 啟動前端）" "npm が見つかりません。フロントエンドを含めずバックエンドのみビルドします（フロントエンドは npm run dev で起動してください）" "No se ha encontrado npm: se compila el backend SIN el frontend integrado (ejecuta npm run dev para el frontend)")"
-    CGO_ENABLED=0 go build -o scopeweaver ./cmd/artex
+    CGO_ENABLED=0 go build -o scopeweaver ./cmd/scopeweaver
   fi
   ok "$(msg 'Build complete → ./scopeweaver' '컴파일 완료 → ./scopeweaver' "构建完成 → ./scopeweaver" "建置完成 → ./scopeweaver" "ビルド完了 → ./scopeweaver" "Compilación terminada → ./scopeweaver")"
 

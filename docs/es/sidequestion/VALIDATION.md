@@ -34,7 +34,7 @@ Conversaciones, objetos devueltos, aserciones y revisión Qwen están en [valida
 | TypeScript y compilación de producción | Correcto | `npx tsc --noEmit`, `npm run build` |
 | Biome de módulos frontend nuevos | Correcto | `biome check`, tres módulos nuevos |
 
-Reproduce las comprobaciones con `ARTEX_PG_DSN` dirigido a una BD desechable separada, nunca producción:
+Reproduce las comprobaciones con `SCOPEWEAVER_PG_DSN` dirigido a una BD desechable separada, nunca producción:
 
 ```sh
 go test -race ./agent ./db ./server ./sidequestion ./llmrec ./llmpool \

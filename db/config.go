@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/llmnet"
-	"github.com/Autumn-27/artex/locale"
-	"github.com/Autumn-27/artex/opencodesdk"
+	"github.com/cskwork/scopeweaver/llmnet"
+	"github.com/cskwork/scopeweaver/locale"
+	"github.com/cskwork/scopeweaver/opencodesdk"
 )
 
 // ---------- LLM profiles ----------

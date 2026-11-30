@@ -99,8 +99,8 @@ Desde la raíz, tras crear una BD **desechable nueva** llamada `scopeweaver_adap
 
 ```sh
 SCOPEWEAVER_ADAPTER_E2E=1 \
-ARTEX_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
+SCOPEWEAVER_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
 go test ./server -run '^TestAgentAdapterE2E$' -count=1 -v
 ```
 
-El cuerpo de la prueba se omite salvo que se establezca `SCOPEWEAVER_ADAPTER_E2E=1`; aun activada, se omite si `ARTEX_TEST_DSN` no está definido o está en blanco. Una omisión no demuestra la verificación E2E. La protección de base de datos del paquete rechaza, antes de ejecutar la prueba, un DSN que coincida con la base de datos configurada de la aplicación. Cuando se activa y configura la prueba, fallan los DSN mal formados, los nombres de base de datos fuera de `scopeweaver_adapter_*` y PostgreSQL no disponible. El arnés nunca los sustituye por simulaciones. GitHub Actions repite en PostgreSQL desechable dedicado. Las pruebas MCP establecen compatibilidad de interfaz; no afirman sesiones de modelo Claude/Codex/Pi de pago.
+El cuerpo de la prueba se omite salvo que se establezca `SCOPEWEAVER_ADAPTER_E2E=1`; aun activada, se omite si `SCOPEWEAVER_TEST_DSN` no está definido o está en blanco. Una omisión no demuestra la verificación E2E. La protección de base de datos del paquete rechaza, antes de ejecutar la prueba, un DSN que coincida con la base de datos configurada de la aplicación. Cuando se activa y configura la prueba, fallan los DSN mal formados, los nombres de base de datos fuera de `scopeweaver_adapter_*` y PostgreSQL no disponible. El arnés nunca los sustituye por simulaciones. GitHub Actions repite en PostgreSQL desechable dedicado. Las pruebas MCP establecen compatibilidad de interfaz; no afirman sesiones de modelo Claude/Codex/Pi de pago.

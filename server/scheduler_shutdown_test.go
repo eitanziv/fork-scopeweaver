@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/internal/dbtest"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/internal/dbtest"
 )
 
 func TestSchedulerCanceledBeforeRunDoesNotInitialize(t *testing.T) {
@@ -34,7 +34,8 @@ func TestSchedulerCanceledBeforeRunDoesNotInitialize(t *testing.T) {
 // must leave its pool open; releasing the SQL permits concurrent close retries.
 func TestManagerCloseBoundsStalledSchedulerWithoutClosingDatabase(t *testing.T) {
 	dsn, _ := proofCreateStockSchema(t, dbtest.DSN(t))
-	t.Setenv("ARTEX_PG_DSN", dsn)
+	t.Setenv("SCOPEWEAVER_PG_DSN", dsn)
+	t.Setenv("ARTEX_PG_DSN", "")
 	t.Setenv("AGENT_CORE_DISABLE_INTERACTIVE_SHELL", "1")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {

@@ -12,7 +12,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/Autumn-27/artex/locale"
+	"github.com/cskwork/scopeweaver/locale"
 	"io"
 	"log"
 	"net/http"
@@ -21,11 +21,11 @@ import (
 	"strings"
 	"time"
 
-	runtimeconfig "github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/llmnet"
-	"github.com/Autumn-27/artex/llmrec"
-	"github.com/Autumn-27/artex/ollama"
-	"github.com/Autumn-27/artex/opencodesdk"
+	runtimeconfig "github.com/cskwork/scopeweaver/config"
+	"github.com/cskwork/scopeweaver/llmnet"
+	"github.com/cskwork/scopeweaver/llmrec"
+	"github.com/cskwork/scopeweaver/ollama"
+	"github.com/cskwork/scopeweaver/opencodesdk"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"
@@ -163,10 +163,10 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	ARTEX_LLM_PROVIDER = anthropic|openai|opencode-go (default: inferred from keys)
-//	ARTEX_LLM_MODEL    = model id        (default: per provider)
-//	ARTEX_LLM_BASE_URL = endpoint        (optional)
-//	ARTEX_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
+//	SCOPEWEAVER_LLM_PROVIDER = anthropic|openai|opencode-go (default: inferred from keys)
+//	SCOPEWEAVER_LLM_MODEL    = model id        (default: per provider)
+//	SCOPEWEAVER_LLM_BASE_URL = endpoint        (optional)
+//	SCOPEWEAVER_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY / OPENCODE_API_KEY = credentials
 func FromEnv() (Config, bool) {
 	file := runtimeconfig.ResolveLLM()

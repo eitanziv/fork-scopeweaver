@@ -45,7 +45,7 @@
 # 수정한 Norma SDK (별도 Go 모듈)
 (cd third_party/norma && go test ./... -count=1)
 
-# 백엔드: 모든 Go 패키지 (ARTEX_PG_DSN을 일회용 scopeweaver_test_* 데이터베이스로 지정)
+# 백엔드: 모든 Go 패키지 (SCOPEWEAVER_PG_DSN을 일회용 scopeweaver_test_* 데이터베이스로 지정)
 go test ./... -count=1
 
 # 프런트엔드
@@ -62,7 +62,7 @@ SCOPEWEAVER_ADAPTER_E2E=1 go test ./server -run '^TestAgentAdapterE2E$' -count=1
 
 ```bash
 cd e2e && npm ci && npx playwright install chromium
-SCOPEWEAVER_URL=http://127.0.0.1:8787 ARTEX_PG_DSN=postgres://.../scopeweaver_test_e2e \
+SCOPEWEAVER_URL=http://127.0.0.1:8787 SCOPEWEAVER_PG_DSN=postgres://.../scopeweaver_test_e2e \
   SCOPEWEAVER_BINARY=/absolute/path/to/scopeweaver npm run smoke
 ```
 

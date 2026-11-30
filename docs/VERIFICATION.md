@@ -183,7 +183,7 @@ Tests-first proof compiled and produced **8 top-level agent assertion failures**
 | Saved public-tool scenarios | S11: all 10 main-agent/planner callback cases passed; S12: historical lineage, source provenance and unrelated/indirect parent rejection passed; S3: invalid-kind/blank-summary rejection, partial errors and omitted/empty/null origin linkage passed |
 | `go build ./...`, `go vet ./...`, diff whitespace | Passed |
 
-`TestStockMetadataRuntimePostgres` and `TestEngineTerminalProofPersistsAuthenticReceipt` require an explicit disposable `ARTEX_TEST_DSN` selecting `scopeweaver_test_*`. The database-owning test role may have **NOCREATEDB**, matching `make test-db`. Each fixture creates its own `stock_*` schema and sets every pooled connection's `search_path` to only that schema, preserving the selected database and other connection options. Tests close stores before dropping only their owned schema with `CASCADE`; cleanup errors are reported, but schema deletion does not itself detect idle leaked connections. `TestStockFixtureIsolationAndCleanup` checks multiple pooled connections, parent-table invisibility/preservation and schema removal. Reproduce isolation with `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2`. Production database privileges and schema are unchanged. This fixture repair supersedes the earlier child-database/CREATE DATABASE requirement.
+`TestStockMetadataRuntimePostgres` and `TestEngineTerminalProofPersistsAuthenticReceipt` require an explicit disposable `SCOPEWEAVER_TEST_DSN` selecting `scopeweaver_test_*`. The database-owning test role may have **NOCREATEDB**, matching `make test-db`. Each fixture creates its own `stock_*` schema and sets every pooled connection's `search_path` to only that schema, preserving the selected database and other connection options. Tests close stores before dropping only their owned schema with `CASCADE`; cleanup errors are reported, but schema deletion does not itself detect idle leaked connections. `TestStockFixtureIsolationAndCleanup` checks multiple pooled connections, parent-table invisibility/preservation and schema removal. Reproduce isolation with `go test ./server -run '^Test(WireTools|StockMetadataRuntimePostgres|StockFixtureIsolationAndCleanup|EngineTerminalProofPersistsAuthenticReceipt)$' -count=2`. Production database privileges and schema are unchanged. This fixture repair supersedes the earlier child-database/CREATE DATABASE requirement.
 
 The first S3 harness attempt failed while seeding a hint with invalid state `open`; the fixture was corrected to the existing `active` state, with no product/assertion change, before the passing rerun. The final S7 setup also passed twice after other tests populated the parent database. These checks establish contract and compatibility behavior, not the cause of the earlier live Flash duplicate/timeout. Full `go test ./...`, frontend/browser checks and the seven required exact-candidate CI jobs remain pending for this branch; no merge or release is claimed.
 
@@ -327,17 +327,17 @@ No paid cloud calls, external target scans, real notifications, publication, dep
 ## Running database-backed tests
 
 The `db`, `server` and `agent` suites need PostgreSQL. They resolve their
-connection string **only** from the `ARTEX_TEST_DSN` environment variable and
-will never fall back to the application's own DSN (`ARTEX_PG_DSN` /
+connection string **only** from the `SCOPEWEAVER_TEST_DSN` environment variable and
+will never fall back to the application's own DSN (`SCOPEWEAVER_PG_DSN` /
 `config.json`). This is deliberate: it keeps `go test` from mutating the
 live/production database the running app uses.
 
-- **`ARTEX_TEST_DSN` unset** → every database-backed test skips. No database is
+- **`SCOPEWEAVER_TEST_DSN` unset** → every database-backed test skips. No database is
   touched.
-- **`ARTEX_TEST_DSN` set to a throwaway database** → the suites run against it.
-- **`ARTEX_TEST_DSN` resolving to the same database as the app** (same host,
+- **`SCOPEWEAVER_TEST_DSN` set to a throwaway database** → the suites run against it.
+- **`SCOPEWEAVER_TEST_DSN` resolving to the same database as the app** (same host,
   port and database name) → the run fails fast with
-  `refusing to run tests against the live database; point ARTEX_TEST_DSN at a
+  `refusing to run tests against the live database; point SCOPEWEAVER_TEST_DSN at a
   throwaway DB`, before any test connects.
 
 The simplest way to run them is:
@@ -348,17 +348,17 @@ make test-db
 
 `make test-db` (via `scripts/test-db.sh`) creates a throwaway database named
 `scopeweaver_test_<pid>` owned by the `sw_user_test` role, points
-`ARTEX_TEST_DSN` at it, runs `go test ./db/ ./server/ ./agent/ -count=1`, and
+`SCOPEWEAVER_TEST_DSN` at it, runs `go test ./db/ ./server/ ./agent/ -count=1`, and
 drops the database on exit — even if the tests fail. Override `TEST_DB_ROLE`,
 `TEST_DB_HOST` or `TEST_DB_NAME` to match your local PostgreSQL. The database
 name must start with `scopeweaver_test_` (or `scopeweaver_adapter_` for the
 agent-adapter E2E test).
 
-To run a subset against a database you manage yourself, export `ARTEX_TEST_DSN`
+To run a subset against a database you manage yourself, export `SCOPEWEAVER_TEST_DSN`
 and call `go test` directly:
 
 ```bash
-export ARTEX_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
+export SCOPEWEAVER_TEST_DSN='postgres://sw_user_test@/scopeweaver_test_1?host=/tmp&sslmode=disable'
 go test ./server/ -run TestSomething -count=1
 ```
 

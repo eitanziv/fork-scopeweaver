@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
+	"github.com/cskwork/scopeweaver/db"
+	"github.com/cskwork/scopeweaver/llmpool"
 	"github.com/Autumn-27/norma/llm"
 )
 

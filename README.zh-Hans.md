@@ -10,15 +10,7 @@
 
 ---
 
-> **关于本专案。** ScopeWeaver 衍生自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，更换品牌并提供六种语言。其基础为上游提交 `160fe13`。
-
-修改日期：**2026-10-02**。请参阅[来源与变更](docs/zh-Hans/PROVENANCE.md)；此日期并非版本标签。
-
-[验证状态与已知限制](docs/zh-Hans/VERIFICATION.md)。
-
-> 代码与架构源自 ARTEX。此独立衍生专案变更了产品名称、六种语言的界面与消息、文件及发行目标。完整差异请参阅[来源与变更](#provenance-and-changes)；授权条款仍为 AGPL-3.0，详见[授权与免责声明](#license-and-disclaimer)。
->
-> **授权。** 这是安全测试工具。仅得测试您拥有或获得明确测试授权的系统。上游使用限制仍然适用，请阅读下文。
+> **授权。** ScopeWeaver 是安全测试工具，仅限用于您拥有或获得明确测试授权的系统。详见[授权与免责声明](#授权与免责声明)。
 
 ---
 
@@ -26,7 +18,7 @@
 
 ## 语言
 
-默认语言为英文。界面可选择英文、韩文、简体中文（`zh-Hans`）、繁体中文（`zh-Hant`）、日文（`ja`）与西班牙文（`es`）。`zh`、`zh-CN`、`zh-SG` 对应简体中文；`zh-TW`、`zh-HK`、`zh-MO` 对应繁体中文。明确指定 Hans 或 Hant 时，文字系统优先于冲突的地区，因此 Hans 搭配繁体地区仍选简体，Hant 搭配简体地区仍选繁体。日文与西班牙文地区标签分别对应 `ja` 与 `es`。不支持的语言会改试下一个偏好。详见[贡献者语言区域指南](docs/zh-Hans/i18n.md)。服务器持久默认值为系统配置的 `language`；`SCOPEWEAVER_LANGUAGE`（或 `ARTEX_LANGUAGE`）提供环境回退值。操作系统的 `LANG` 不会决定应用程序语言。
+默认语言为英文。界面可选择英文、韩文、简体中文（`zh-Hans`）、繁体中文（`zh-Hant`）、日文（`ja`）与西班牙文（`es`）。`zh`、`zh-CN`、`zh-SG` 对应简体中文；`zh-TW`、`zh-HK`、`zh-MO` 对应繁体中文。明确指定 Hans 或 Hant 时，文字系统优先于冲突的地区，因此 Hans 搭配繁体地区仍选简体，Hant 搭配简体地区仍选繁体。日文与西班牙文地区标签分别对应 `ja` 与 `es`。不支持的语言会改试下一个偏好。详见[贡献者语言区域指南](docs/zh-Hans/i18n.md)。服务器持久默认值为系统配置的 `language`；`SCOPEWEAVER_LANGUAGE`提供环境回退值。操作系统的 `LANG` 不会决定应用程序语言。
 
 请求依序采用 `lang`、支持的 `Accept-Language` 偏好、`scopeweaver_locale` cookie，最后采用服务器默认值。通过 HTTP 创建的新任务在队列与重启后仍保留语言；未保存语言的旧任务使用服务器默认值。内建智能体指引与输出指示采用本次运行的语言；用户编辑的模板与已保存证据维持原文。报告、CSV、ZIP 的标签采用导出请求的语言。[完整文档](docs/zh-Hans/README.md)包括随附的技能指南。
 
@@ -43,8 +35,6 @@
 | ![英文仪表板](screenshots/en/dashboard.png) | ![英文任务清单](screenshots/en/tasks.png) |
 | 发现 | 配置 |
 | ![英文发现](screenshots/en/findings.png) | ![英文配置](screenshots/en/settings.png) |
-
-原始中文画面保留在[画面目录](screenshots)，著作归属于[上游 ARTEX](https://github.com/Autumn-27/ARTEX/tree/160fe13c243be361eeac5408c40a96e824fa842c/screenshots)。
 
 ---
 
@@ -123,7 +113,7 @@ cd scopeweaver
 
 启动后开启 **http://localhost:8787**；首次造访会进入 `/setup`，配置管理员密码。
 
-> 脚本提示默认为英文。请将 `SCOPEWEAVER_LANGUAGE`（或 `ARTEX_LANGUAGE`）设为 `en`、`ko`、`zh-Hans`、`zh-Hant`、`ja` 或 `es`，例如 `SCOPEWEAVER_LANGUAGE=ko ./install.sh`。`y/n` 等响应及命令与旗标名称维持不变。
+> 脚本提示默认为英文。请将 `SCOPEWEAVER_LANGUAGE`设为 `en`、`ko`、`zh-Hans`、`zh-Hant`、`ja` 或 `es`，例如 `SCOPEWEAVER_LANGUAGE=ko ./install.sh`。`y/n` 等响应及命令与旗标名称维持不变。
 
 <a id="option-2-docker-compose-manual"></a>
 
@@ -181,8 +171,8 @@ cp config.example.json config.json   # fill in the database connection
    ```powershell
    if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
    ```
-   启动日志中的 `[config] Configuration file:` 行会显示实际使用的文件。`SCOPEWEAVER_CONFIG`（其次为 `ARTEX_CONFIG`）可指定其他文件，`ARTEX_PG_DSN` 或 `database.dsn` 优先于各字段。示例中的 `database.password` 为空；若服务器要求密码认证，请填入刚才验证过的密码（或保留 `PGPASSWORD`/pgpass 等已可用的方式）。切勿分享密码、完整 DSN 或配置文件。
-6. 若 `skill_dir` 复制了 `/opt/scopeweaver/skills` 等 Unix 路径，请设为 `""` 或删除该字段，以使用相邻的 `skills\` 文件夹；刻意设置的自定义路径请保留。`ARTEX_SKILL_DIR` 优先于配置，若 `[config] Skill directory:` 日志行仍显示错误路径，请检查该环境变量。
+   启动日志中的 `[config] Configuration file:` 行会显示实际使用的文件。`SCOPEWEAVER_CONFIG`可指定其他文件，`SCOPEWEAVER_PG_DSN` 或 `database.dsn` 优先于各字段。示例中的 `database.password` 为空；若服务器要求密码认证，请填入刚才验证过的密码（或保留 `PGPASSWORD`/pgpass 等已可用的方式）。切勿分享密码、完整 DSN 或配置文件。
+6. 若 `skill_dir` 复制了 `/opt/scopeweaver/skills` 等 Unix 路径，请设为 `""` 或删除该字段，以使用相邻的 `skills\` 文件夹；刻意设置的自定义路径请保留。`SCOPEWEAVER_SKILL_DIR` 优先于配置，若 `[config] Skill directory:` 日志行仍显示错误路径，请检查该环境变量。
 7. 运行 `.\start.bat`。启动时若所配置的数据库不存在可能会建立它，并初始化其结构，因此 `dbname` 必须准确；切勿指向无关或生产数据库。早期的 `Listening on` 横幅本身不代表已就绪：请等到 `http://localhost:8787/api/health` 有响应或界面打开。新数据库会显示 `/setup`；若现有安装意外显示 `/setup`，请先停止并重新确认配置来源与 `dbname`，不要重置任何数据。
 
 应用程序内更新只替换可执行文件，不会更新 `config.example.json`、文档或现有的 `config.json`。
@@ -200,13 +190,11 @@ cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -R web/out/. server/webui/dist/
 # 3) build (the embedui tag embeds the frontend)
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 ./start.sh
 ```
 
 
-
-> 为兼容上游，构建来源路径保留为 `./cmd/artex`，Go 模组保留为 `github.com/Autumn-27/artex`。只有输出可执行文件命名为 `scopeweaver`。
 
 <a id="option-5-build-cross-platform-release-archives"></a>
 
@@ -225,12 +213,12 @@ CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
 
 
 
-UPX 封装的自解压缩可执行文件可能与部分 Linux 核心、虚拟化或安全政策冲突，因此默认停用 UPX。使用 `ARTEX_TARGETS` 指定目标，并仅在确认目标兼容后明确加入 `--upx`：
+UPX 封装的自解压缩可执行文件可能与部分 Linux 核心、虚拟化或安全政策冲突，因此默认停用 UPX。使用 `SCOPEWEAVER_TARGETS` 指定目标，并仅在确认目标兼容后明确加入 `--upx`：
 
 
 
 ```bash
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -345,7 +333,7 @@ cp -r <unpacked>/skills ./ && cp <unpacked>/scopeweaver ./
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 # restart ./start.sh
 ```
 
@@ -363,7 +351,7 @@ CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
 
 Claude Code、Codex 与 Pi 可通过[智能体适配器](docs/zh-Hans/agent-adapter.md)创建任务，读取进度、覆盖率与发现。Claude Code／Codex 使用本地 stdio MCP；Pi 使用原生扩展功能。默认允许读取；创建任务及暂停／继续需通过配置明确启用。适配器使用既有的已验证 API，不会改变 ScopeWeaver 内部智能体与模型配置。
 
-**数据库**（`config.json`，或以环境变量 `ARTEX_PG_DSN` 覆写）：
+**数据库**（`config.json`，或以环境变量 `SCOPEWEAVER_PG_DSN` 覆写）：
 
 
 
@@ -379,9 +367,7 @@ Claude Code、Codex 与 Pi 可通过[智能体适配器](docs/zh-Hans/agent-adap
 
 
 
-> 为兼容上游，配置与环境变量保留 `ARTEX_*` 前缀及 `artex` 数据库默认值。脚本在注明处也接受 `SCOPEWEAVER_*` 别名。
-
-**LLM**：`export ANTHROPIC_API_KEY=sk-...`（或 `OPENAI_API_KEY`），或在界面的「LLM 配置」页配置。选用值为 `ARTEX_LLM_PROVIDER`／`ARTEX_LLM_MODEL`／`ARTEX_LLM_BASE_URL`／`ARTEX_LLM_PROXY`。各 `SCOPEWEAVER_LLM_*` 别名优先于对应的 `ARTEX_LLM_*`。Ollama 也接受 `CONTEXT_WINDOW_K`、`MAX_CONCURRENT`、`KEEP_ALIVE` 与 `MAX_TOKENS` 后缀（[完整清单](docs/zh-Hans/llm-providers.md#environment-and-configuration)）。
+**LLM**：`export ANTHROPIC_API_KEY=sk-...`（或 `OPENAI_API_KEY`），或在界面的「LLM 配置」页配置。选用值为 `SCOPEWEAVER_LLM_PROVIDER`／`SCOPEWEAVER_LLM_MODEL`／`SCOPEWEAVER_LLM_BASE_URL`／`SCOPEWEAVER_LLM_PROXY`。Ollama 也接受 `CONTEXT_WINDOW_K`、`MAX_CONCURRENT`、`KEEP_ALIVE` 与 `MAX_TOKENS` 后缀（[完整清单](docs/zh-Hans/llm-providers.md#environment-and-configuration)）。
 
 **并行数**：每个任务的工作智能体数量在「系统配置」配置，默认为 3。
 
@@ -419,7 +405,7 @@ Claude Code、Codex 与 Pi 可通过[智能体适配器](docs/zh-Hans/agent-adap
 
 
 
-- 后端：`go run ./cmd/artex`（不加 `-tags embedui` 时不会内嵌前端）
+- 后端：`go run ./cmd/scopeweaver`（不加 `-tags embedui` 时不会内嵌前端）
 - 前端：`cd web && npm run dev`（`/api` 反向代理至后端，支持热重新加载）
 - 测试：`go test ./...`
 - 模拟预览（无后端）：`cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
@@ -430,7 +416,7 @@ Claude Code、Codex 与 Pi 可通过[智能体适配器](docs/zh-Hans/agent-adap
 
 ## 架构
 
-ScopeWeaver（底层为 ARTEX）是 **LLM 多智能体自主渗透系统**：单一 Go 后端（内嵌 Next.js 前端）加上 PostgreSQL。智能体能力来自 [`norma`](https://github.com/Autumn-27/norma) SDK（`agentcore`／`tool`／`permission`／`harness`／`memory`／`transcript`）。核心采用**双图架构**，并以**工作智能体间的运行过程信息交换**及**规划器跨回合共用待办清单**两种自主机制，维持稳定的攻击链。
+ScopeWeaver 是 **LLM 多智能体自主渗透系统**：单一 Go 后端（内嵌 Next.js 前端）加上 PostgreSQL。智能体能力来自 [`norma`](https://github.com/Autumn-27/norma) SDK（`agentcore`／`tool`／`permission`／`harness`／`memory`／`transcript`）。核心采用**双图架构**，并以**工作智能体间的运行过程信息交换**及**规划器跨回合共用待办清单**两种自主机制，维持稳定的攻击链。
 
 <a id="layers"></a>
 
@@ -630,46 +616,18 @@ flowchart TB
 
 <a id="provenance-and-changes"></a>
 
-## 来源与变更
-
-ScopeWeaver 衍生自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) 上游提交 `160fe13`。此独立衍生专案的变更包括：
-
-- **产品名称**：用户可见的文件、脚本与发行品由 ARTEX 改为 ScopeWeaver。Go 模组（`github.com/Autumn-27/artex`）、构建来源路径（`./cmd/artex`）、`ARTEX_*` 配置／环境键与 `artex` 数据库默认值均**保留**以兼容上游。
-- **文件语言**：默认英文，并提供韩文、简体中文、繁体中文、日文与西班牙文对应文件，请见上方语言导览及[文档索引](docs/zh-Hans/README.md)。
-- **脚本语言**：配置／构建／启动／更新／重设密码／开发提示默认为英文，可通过 `SCOPEWEAVER_LANGUAGE`（亦接受 `ARTEX_LANGUAGE`）选择 `en`、`ko`、`zh-Hans`、`zh-Hant`、`ja` 或 `es`。不使用网络翻译。
-- **发行**：输出可执行文件为 `scopeweaver`，封存档为 `scopeweaver-<version>-<os>-<arch>.zip`，仓库为 `https://github.com/cskwork/scopeweaver`，容器镜像使用此仓库的 GHCR，不使用上游 Docker Hub 镜像 `autumn27/artex`。
-- **ScopeWeaver 发行历史**：独立版本由 `v0.1.0` 起算，说明存于 [log/](log/changelog-v0.1.0.md)。版本标签触发各平台封存档与容器构建。Docker Compose 仍默认本地构建，除非明确选择已发布镜像。
-
-[CHANGELOG.md](CHANGELOG.md) 忠实翻译**上游 ARTEX** 的历史，不会将那些变更归属于 ScopeWeaver。
-
-<a id="screenshots-and-localized-assets"></a>
-
-### 截图与本地化素材
-
-本地化画面位于 `screenshots/en/` 与 `screenshots/ko/`，展示内附的桌面与移动版示范数据。`screenshots/` 其他位置的 ARTEX 原始画面保持原样，并注明上游归属。
-
----
-
-<a id="credits"></a>
-
 ## 致谢
 
-- **上游**：[Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，本专案衍生来源；原始代码与架构归功于其作者。
 - **智能体 SDK**：[`norma`](https://github.com/Autumn-27/norma)。
 - **资产同步**：[ScopeSentry](https://github.com/Autumn-27/ScopeSentry)。
 - **审批详情界面**：[AegisHook](https://github.com/RuoJi6/AegisHook)。
 - **参考**：[Cairn](https://github.com/oritera/Cairn)。
-- **上游社群**：ARTEX 作者经营微信公众号 **SecSentry**（`screenshots/wx.png` 为保留的上游 QR code 素材）。此为上游专案频道，并非 ScopeWeaver 频道。
 
 ---
 
-<a id="license-and-disclaimer"></a>
-
 ## 授权与免责声明
 
-> 本节忠实翻译 ARTEX 上游授权、作者使用限制与免责声明，条款未变更。
-
-<a id="open-source-license"></a>
+采用 AGPL-3.0 开源授权（基于 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)，详见 [LICENSE](LICENSE) 与 [PROVENANCE](docs/zh-Hans/PROVENANCE.md)）。
 
 ### 开放源代码授权
 
@@ -679,7 +637,7 @@ ScopeWeaver 衍生自 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) 上�
 
 > ⚠️ **重要**：开放源代码授权本身不限制软件用途。下列「使用限制」与「免责声明」为作者对用户提出的额外条件及严正声明，请务必遵守。
 
-**ARTEX 仅供个人学习、源代码研究及本地技术验证。不得用于对任何线上系统或网站发起实际测试。**
+**ScopeWeaver 仅供个人学习、源代码研究及本地技术验证。不得用于对任何线上系统或网站发起实际测试。**
 
 <a id="permitted-use"></a>
 

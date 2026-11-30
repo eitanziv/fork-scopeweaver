@@ -109,8 +109,8 @@ E2E ハーネスは、実際の ScopeWeaver ハンドラーと PostgreSQL を実
 
 ```sh
 SCOPEWEAVER_ADAPTER_E2E=1 \
-ARTEX_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
+SCOPEWEAVER_TEST_DSN='postgres://user:password@127.0.0.1:5432/scopeweaver_adapter_e2e?sslmode=disable' \
 go test ./server -run '^TestAgentAdapterE2E$' -count=1 -v
 ```
 
-テスト本体は `SCOPEWEAVER_ADAPTER_E2E=1` が指定されていない場合にスキップされます。有効にしても、`ARTEX_TEST_DSN` が未設定か空白ならスキップされます。スキップは E2E 検証の証拠にはなりません。パッケージの DB 保護チェックは、設定済みの通常のアプリケーション DB と一致する DSN をテスト実行前に拒否します。実行を明示して DB を設定した場合は、不正な DSN、`scopeweaver_adapter_*` 以外の DB 名、接続できない PostgreSQL により失敗します。ハーネスはモックで代用しません。 GitHub Actions でも、専用の使い捨て PostgreSQL サービスで同じ確認を繰り返します。MCP プロトコルのテストは共有インターフェースとの互換性を確認するもので、有料の Claude/Codex/Pi モデルのセッションを実行したとは主張しません。
+テスト本体は `SCOPEWEAVER_ADAPTER_E2E=1` が指定されていない場合にスキップされます。有効にしても、`SCOPEWEAVER_TEST_DSN` が未設定か空白ならスキップされます。スキップは E2E 検証の証拠にはなりません。パッケージの DB 保護チェックは、設定済みの通常のアプリケーション DB と一致する DSN をテスト実行前に拒否します。実行を明示して DB を設定した場合は、不正な DSN、`scopeweaver_adapter_*` 以外の DB 名、接続できない PostgreSQL により失敗します。ハーネスはモックで代用しません。 GitHub Actions でも、専用の使い捨て PostgreSQL サービスで同じ確認を繰り返します。MCP プロトコルのテストは共有インターフェースとの互換性を確認するもので、有料の Claude/Codex/Pi モデルのセッションを実行したとは主張しません。

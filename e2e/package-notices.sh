@@ -85,7 +85,7 @@ SH
 fi
 for language in $(cat "$fixture/languages.txt"); do
   (cd "$fixture" && PATH="$fixture/bin:$PATH" SCOPEWEAVER_LANGUAGE="$language" \
-    ARTEX_BUILD_VERSION=v0.2.1 ARTEX_SKIP_FRONTEND=1 ARTEX_OUTPUT_DIR="dist-$language" bash ./build.sh --release)
+    SCOPEWEAVER_BUILD_VERSION=v0.2.1 SCOPEWEAVER_SKIP_FRONTEND=1 SCOPEWEAVER_OUTPUT_DIR="dist-$language" bash ./build.sh --release)
   "$PACKAGE_FIXTURE_PYTHON" - "$fixture/dist-$language" "$repo/THIRD_PARTY_NOTICES.txt" "$fixture/expected-documents.txt" <<'PY'
 import hashlib
 from pathlib import Path

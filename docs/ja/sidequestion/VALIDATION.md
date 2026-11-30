@@ -38,7 +38,7 @@
 | TypeScript と本番ビルド | 合格 | `npx tsc --noEmit`, `npm run build` |
 | 新しいフロントエンドモジュールの Biome | 合格 | `biome check`、新しい 3 モジュール |
 
-本番ではない個別の使い捨て DB を `ARTEX_PG_DSN` に設定して、自動検査を再現してください:
+本番ではない個別の使い捨て DB を `SCOPEWEAVER_PG_DSN` に設定して、自動検査を再現してください:
 
 ```sh
 go test -race ./agent ./db ./server ./sidequestion ./llmrec ./llmpool \

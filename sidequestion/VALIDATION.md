@@ -34,7 +34,7 @@ Model conversations, returned objects, engineering assertions and the Qwen revie
 | TypeScript and production build | Passed | `npx tsc --noEmit`, `npm run build` |
 | Biome for new frontend modules | Passed | `biome check`, three new modules |
 
-Reproduce automated checks with `ARTEX_PG_DSN` set to a separate disposable database, never production:
+Reproduce automated checks with `SCOPEWEAVER_PG_DSN` set to a separate disposable database, never production:
 
 ```sh
 go test -race ./agent ./db ./server ./sidequestion ./llmrec ./llmpool \

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/opencodesdk"
+	"github.com/cskwork/scopeweaver/opencodesdk"
 	"github.com/Autumn-27/norma/llm"
 )
 

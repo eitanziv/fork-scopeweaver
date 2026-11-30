@@ -1,7 +1,7 @@
 // Essential browser smoke test against a running ScopeWeaver binary and its PostgreSQL database.
 // It initializes the password, so the database must be fresh and disposable (scopeweaver_test_*).
 //
-// Usage: SCOPEWEAVER_URL=http://127.0.0.1:8787 ARTEX_PG_DSN=postgres://.../scopeweaver_test_e2e node smoke.mjs
+// Usage: SCOPEWEAVER_URL=http://127.0.0.1:8787 SCOPEWEAVER_PG_DSN=postgres://.../scopeweaver_test_e2e node smoke.mjs
 // Requires the psql client; it toggles connections to the test database to simulate an outage.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -11,7 +11,7 @@ import { runOllamaProfileChecks } from "./ollama-profiles.mjs";
 import { LOCALES, intlLocale, namespaceMessages } from "./locale-resources.mjs";
 
 const base = process.env.SCOPEWEAVER_URL || "http://127.0.0.1:8787";
-const dsn = new URL((process.env.ARTEX_PG_DSN || "").replace("@/", "@localhost/"));
+const dsn = new URL((process.env.SCOPEWEAVER_PG_DSN || process.env.ARTEX_PG_DSN || "").replace("@/", "@localhost/"));
 const dbName = dsn.pathname.slice(1);
 if (!dbName.startsWith("scopeweaver_test_")) throw new Error(`refusing to use non-test database "${dbName}"`);
 const out = process.env.E2E_OUT || "e2e-results";
@@ -62,7 +62,7 @@ async function openPage(locale, token) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addInitScript(([l, t]) => {
     localStorage.setItem("scopeweaver.locale", l);
-    if (t) localStorage.setItem("artex_token", t);
+    if (t) localStorage.setItem("scopeweaver_token", t);
   }, [locale, token]);
   const page = await context.newPage();
   page.on("pageerror", (err) => pageErrors.push(`${locale}: ${err.message}`));
@@ -127,13 +127,13 @@ await step("[en] setup creates the password and login accepts it", async () => {
   const second = await page.request.post(`${base}/api/auth/init`, { data: { password: "another-pass-99" } });
   check(second.status() === 403, `second setup returned ${second.status()}`);
 
-  await page.evaluate(() => localStorage.removeItem("artex_token"));
+  await page.evaluate(() => { localStorage.removeItem("scopeweaver_token"); localStorage.removeItem("artex_token"); });
   await page.goto(`${base}/login`);
   await page.fill("#password", PASSWORD);
   await page.locator("#agree-terms").click();
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(/\/function\/tasks/);
-  token = await page.evaluate(() => localStorage.getItem("artex_token"));
+  token = await page.evaluate(() => localStorage.getItem("scopeweaver_token"));
   check(token, "login stored no token");
 });
 

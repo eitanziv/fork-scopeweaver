@@ -12,27 +12,14 @@ LLM の複数エージェントによる自律型ペネトレーションテス�
 
 ---
 
-> **このプロジェクトについて。** ScopeWeaver は [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) の派生物で、
-> 名称を変更し、英語・韓国語に翻訳しました。上流のコミット `160fe13` を基にしています。
-
-変更日: **2026-10-02**。[出典と変更内容](docs/ja/PROVENANCE.md)を参照してください。これはリリースタグではありません。
-
-[検証状況と既知の制限](docs/ja/VERIFICATION.md)。
-
-> コードとアーキテクチャは ARTEX に由来します。この独立した派生物では、製品名、
-> 英語・韓国語の画面とメッセージ、ドキュメント、配布先を変更しています。上流との差の全体は[出典と変更内容](#provenance-and-changes)、
-> 利用条件は[ライセンスと免責事項](#license-and-disclaimer)を
-> 参照してください。条件は変更していません（AGPL-3.0）。
->
-> **許可。** セキュリティテスト用のツールです。自分が所有するか、
-> テストを明示的に許可されたシステムにのみ使ってください。上流の使用制限も適用されます。必ず下記をお読みください。
+> **許可。** ScopeWeaver はセキュリティテスト用のツールです。自分が所有するか、テストを明示的に許可されたシステムにのみ使用してください。詳細は[ライセンスと免責事項](#ライセンスと免責事項)を参照してください。
 
 ---
 
 <a id="language"></a>
 ## 言語
 
-英語が既定です。画面で英語、韓国語、簡体字中国語（`zh-Hans`）、繁体字中国語（`zh-Hant`）、日本語（`ja`）、スペイン語（`es`）を選択できます。`zh` 単独、`zh-CN`、`zh-SG` は簡体字中国語に解決します。Hans を明示したタグは繁体字の地域でも文字体系を保持します。`zh-TW`、`zh-HK`、`zh-MO` は繁体字中国語を選び、Hant を明示したタグは簡体字の地域でも文字体系を保持します。日本語・スペイン語の地域タグは `ja`・`es` に解決します。未対応の言語は次の設定に進みます。[貢献者向けロケールガイド](docs/ja/i18n.md)を参照してください。サーバーの永続的な既定値はシステム設定の `language` で、`SCOPEWEAVER_LANGUAGE`（または `ARTEX_LANGUAGE`）が環境側のフォールバックです。OS の `LANG` はアプリケーションの言語を選択しません。
+英語が既定です。画面で英語、韓国語、簡体字中国語（`zh-Hans`）、繁体字中国語（`zh-Hant`）、日本語（`ja`）、スペイン語（`es`）を選択できます。`zh` 単独、`zh-CN`、`zh-SG` は簡体字中国語に解決します。Hans を明示したタグは繁体字の地域でも文字体系を保持します。`zh-TW`、`zh-HK`、`zh-MO` は繁体字中国語を選び、Hant を明示したタグは簡体字の地域でも文字体系を保持します。日本語・スペイン語の地域タグは `ja`・`es` に解決します。未対応の言語は次の設定に進みます。[貢献者向けロケールガイド](docs/ja/i18n.md)を参照してください。サーバーの永続的な既定値はシステム設定の `language` で、`SCOPEWEAVER_LANGUAGE`が環境側のフォールバックです。OS の `LANG` はアプリケーションの言語を選択しません。
 
 リクエストは `lang`、対応する `Accept-Language`、`scopeweaver_locale` Cookie、サーバーの既定値の順に優先します。HTTP で新規作成したタスクは、キューや再起動を越えて言語を保持し、言語未保存の古いタスクはサーバーの既定値を使います。組み込みエージェントの指針と出力指示は実行言語を使い、ユーザーが編集したテンプレートと保存済みの証拠は保持します。レポート・CSV・ZIP のラベルは、エクスポート要求の言語を使います。[全ドキュメント](docs/ja/README.md)と[韓国語の参照資料](docs/ko/README.md)には、同梱スキルのガイドも含まれます。
 
@@ -48,8 +35,6 @@ LLM の複数エージェントによる自律型ペネトレーションテス�
 | ![英語のダッシュボード](screenshots/en/dashboard.png) | ![英語のタスク一覧](screenshots/en/tasks.png) |
 | 検出事項 | 設定 |
 | ![英語の検出事項](screenshots/en/findings.png) | ![英語の設定](screenshots/en/settings.png) |
-
-元の中国語の画面は[スクリーンショットのディレクトリ](screenshots)に保持し、[上流 ARTEX](https://github.com/Autumn-27/ARTEX/tree/160fe13c243be361eeac5408c40a96e824fa842c/screenshots)に帰属します。
 
 ---
 
@@ -128,7 +113,7 @@ cd scopeweaver
 
 起動したら **http://localhost:8787** を開いてください（初回は `/setup` で管理者パスワードを設定）。
 
-> スクリプトの既定言語は英語です。`SCOPEWEAVER_LANGUAGE`（または `ARTEX_LANGUAGE`）を
+> スクリプトの既定言語は英語です。`SCOPEWEAVER_LANGUAGE`を
 > `en`、`ko`、`zh-Hans`、`zh-Hant`、`ja`、`es` に設定できます。例: `SCOPEWEAVER_LANGUAGE=ko ./install.sh`。
 > `y/n` などの応答トークンやコマンド・フラグ名は変更しません。
 
@@ -194,13 +179,12 @@ cp config.example.json config.json   # fill in the database connection
    ```powershell
    if (!(Test-Path .\config.json)) { Copy-Item .\config.example.json .\config.json }
    ```
-   起動ログの `[config] Configuration file:` 行が使用中のファイルを示します。`SCOPEWEAVER_CONFIG`（次に
-   `ARTEX_CONFIG`）で別のファイルが選ばれることがあり、`ARTEX_PG_DSN` または `database.dsn` は各項目より
+   起動ログの `[config] Configuration file:` 行が使用中のファイルを示します。`SCOPEWEAVER_CONFIG`で別のファイルが選ばれることがあり、`SCOPEWEAVER_PG_DSN` または `database.dsn` は各項目より
    優先されます。サンプルの `database.password` は空です。サーバーがパスワード認証を求める場合は、確認した
    パスワードを設定してください（または `PGPASSWORD`/pgpass など動作中の方式を維持）。パスワード、完全な DSN、
    設定ファイルは共有しないでください。
 6. `skill_dir` に `/opt/scopeweaver/skills` などの Unix パスをコピーしていた場合は、`""` にするか項目を削除して
-   隣の `skills\` フォルダーを使わせます。意図したカスタムパスは残してください。`ARTEX_SKILL_DIR` は設定より
+   隣の `skills\` フォルダーを使わせます。意図したカスタムパスは残してください。`SCOPEWEAVER_SKILL_DIR` は設定より
    優先されるため、`[config] Skill directory:` のログ行がまだ誤ったパスならこの環境変数を確認します。
 7. `.\start.bat` を実行します。起動時に設定先のデータベースがなければ作成されることがあり、スキーマも
    初期化されるため、`dbname` は正確である必要があります。無関係なデータベースや本番データベースを指さないで
@@ -220,12 +204,9 @@ cd web && npm ci && npm run build:static && cd ..
 mkdir -p server/webui/dist
 cp -R web/out/. server/webui/dist/
 # 3) build (the embedui tag embeds the frontend)
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 ./start.sh
 ```
-
-> 上流との互換性のため、ビルド元は `./cmd/artex`、Go モジュールは `github.com/Autumn-27/artex`
-> のままです。出力バイナリの名前のみ `scopeweaver` にします。
 
 <a id="option-5-build-cross-platform-release-archives"></a>
 ### 方法 5: 複数プラットフォームのリリースアーカイブを作成
@@ -239,10 +220,10 @@ CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
 # output: dist/scopeweaver-0.3.3-*.zip
 ```
 
-UPX の自己展開バイナリは、一部の Linux カーネル、仮想化、安全方針と衝突する場合があるため、既定で無効です。`ARTEX_TARGETS` で対象を指定し、互換性を確認した場合のみ `--upx` を明示してください:
+UPX の自己展開バイナリは、一部の Linux カーネル、仮想化、安全方針と衝突する場合があるため、既定で無効です。`SCOPEWEAVER_TARGETS` で対象を指定し、互換性を確認した場合のみ `--upx` を明示してください:
 
 ```bash
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SCOPEWEAVER_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -342,7 +323,7 @@ cp -r <unpacked>/skills ./ && cp <unpacked>/scopeweaver ./
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/scopeweaver
 # restart ./start.sh
 ```
 
@@ -356,7 +337,7 @@ CGO_ENABLED=0 go build -tags embedui -o scopeweaver ./cmd/artex
 
 Claude Code、Codex、Pi は[エージェントアダプター](docs/ja/agent-adapter.md)で、タスク作成、進捗・カバレッジ・検出事項の取得ができます。Claude Code/Codex はローカルの stdio MCP、Pi はネイティブ拡張を使います。読み取りは既定で有効、タスク作成と一時停止・再開は設定で明示的に有効にします。既存の認証付き API を使い、ScopeWeaver 内部のエージェントとモデル設定は維持します。
 
-**データベース**（`config.json`、または環境変数 `ARTEX_PG_DSN` で上書き）:
+**データベース**（`config.json`、または環境変数 `SCOPEWEAVER_PG_DSN` で上書き）:
 
 ```json
 {
@@ -368,10 +349,7 @@ Claude Code、Codex、Pi は[エージェントアダプター](docs/ja/agent-ad
 }
 ```
 
-> 上流との互換性のため、設定と環境変数のキーは `ARTEX_*` の接頭辞と `artex` の DB 既定値を
-> 保持します。明記された箇所では、スクリプトは `SCOPEWEAVER_*` の別名も受け付けます。
-
-**LLM**: `export ANTHROPIC_API_KEY=sk-...`（または `OPENAI_API_KEY`）、あるいは UI の「LLM 設定」で指定します。任意: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` / `ARTEX_LLM_PROXY`。各 `SCOPEWEAVER_LLM_*` は対応する `ARTEX_LLM_*` より優先し、Ollama は `CONTEXT_WINDOW_K`、`MAX_CONCURRENT`、`KEEP_ALIVE`、`MAX_TOKENS` の接尾辞も受け付けます（[全一覧](docs/ja/llm-providers.md#environment-and-configuration)）。
+**LLM**: `export ANTHROPIC_API_KEY=sk-...`（または `OPENAI_API_KEY`）、あるいは UI の「LLM 設定」で指定します。任意: `SCOPEWEAVER_LLM_PROVIDER` / `SCOPEWEAVER_LLM_MODEL` / `SCOPEWEAVER_LLM_BASE_URL` / `SCOPEWEAVER_LLM_PROXY`。Ollama は `CONTEXT_WINDOW_K`、`MAX_CONCURRENT`、`KEEP_ALIVE`、`MAX_TOKENS` の接尾辞も受け付けます（[全一覧](docs/ja/llm-providers.md#environment-and-configuration)）。
 
 **同時実行数**: タスクごとのワークエージェント数は「システム設定」で指定します（既定 3）。
 
@@ -402,7 +380,7 @@ Claude Code、Codex、Pi は[エージェントアダプター](docs/ja/agent-ad
 ./dev.sh    # backend(:8787) + traffic proxy(:8788) + frontend next dev(:5173) → http://localhost:5173
 ```
 
-- バックエンド: `go run ./cmd/artex`（`-tags embedui` なしではフロントエンドは埋め込まれない）
+- バックエンド: `go run ./cmd/scopeweaver`（`-tags embedui` なしではフロントエンドは埋め込まれない）
 - フロントエンド: `cd web && npm run dev`（`/api` はバックエンドへリバースプロキシし、ホットリロード対応）
 - テスト: `go test ./...`
 - モックプレビュー（バックエンド不要）: `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
@@ -412,7 +390,7 @@ Claude Code、Codex、Pi は[エージェントアダプター](docs/ja/agent-ad
 <a id="architecture"></a>
 ## アーキテクチャ
 
-ScopeWeaver（内部は ARTEX）は **LLM の複数エージェントによる自律型ペネトレーションテストシステム**で、Next.js フロントエンドを埋め込んだ単一の Go バックエンドと PostgreSQL から構成されます。エージェントの機能は [`norma`](https://github.com/Autumn-27/norma) SDK（`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`）を使います。中核は**2 グラフのアーキテクチャ**で、**ワーカー間の実行過程の情報交換**と、**攻撃の連鎖を安定させるプランナーの複数ラウンド共有やることリスト**という 2 つの自律機構を周囲に持ちます。
+ScopeWeaver は **LLM の複数エージェントによる自律型ペネトレーションテストシステム**で、Next.js フロントエンドを埋め込んだ単一の Go バックエンドと PostgreSQL から構成されます。エージェントの機能は [`norma`](https://github.com/Autumn-27/norma) SDK（`agentcore` / `tool` / `permission` / `harness` / `memory` / `transcript`）を使います。中核は**2 グラフのアーキテクチャ**で、**ワーカー間の実行過程の情報交換**と、**攻撃の連鎖を安定させるプランナーの複数ラウンド共有やることリスト**という 2 つの自律機構を周囲に持ちます。
 
 <a id="layers"></a>
 ### 層
@@ -596,51 +574,19 @@ flowchart TB
 ---
 
 <a id="provenance-and-changes"></a>
-## 出典と変更内容
-
-ScopeWeaver は、[Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) の上流コミット `160fe13` を基にしています。この独立した派生物の変更:
-
-- **製品名**: ユーザーに見えるドキュメント、スクリプト、配布物で「ARTEX」を「ScopeWeaver」に
-  変更しました。Go モジュール（`github.com/Autumn-27/artex`）、ビルド元（`./cmd/artex`）、`ARTEX_*` の設定・環境変数、`artex` のデータベース既定値は、互換性のため**保持**します。
-- **ドキュメントの言語**: 英語が既定です。保守する利用者・貢献者向けガイドには、韓国語、
-  簡体字中国語、繁体字中国語、日本語、スペイン語の対応版を用意し、各ガイドからリンクします。
-- **スクリプトの言語**: 初期設定・ビルド・起動・更新・パスワードリセット・開発のプロンプトは英語が既定です。
-  `SCOPEWEAVER_LANGUAGE`（`ARTEX_LANGUAGE` も可）で `en`、`ko`、`zh-Hans`、`zh-Hant`、`ja`、`es` を選択します。ネットワーク翻訳は使いません。
-- **配布**: 出力バイナリは `scopeweaver`、リリースアーカイブは
-  `scopeweaver-<version>-<os>-<arch>.zip`、リポジトリは `https://github.com/cskwork/scopeweaver`、コンテナーイメージはこのリポジトリの GHCR を対象にします。上流の Docker Hub イメージ（`autumn27/artex`）は使いません。
-- **ScopeWeaver のリリース履歴**: 独立したリリースは `v0.1.0` から始まり、記録は
-  [log/](log/changelog-v0.1.0.md) にあります。バージョンタグでプラットフォームのアーカイブとコンテナーをビルドします。Docker Compose は、公開イメージを明示選択しない限り、ローカルでビルドします。
-
-[CHANGELOG.md](CHANGELOG.md) の変更履歴の翻訳は、**上流 ARTEX** の歴史を忠実に記述したもので、それらの変更を ScopeWeaver の成果とはしません。
-
-<a id="screenshots-and-localized-assets"></a>
-### スクリーンショットと言語別のアセット
-
-言語別の画面は `screenshots/en/` と `screenshots/ko/` にあり、同梱のデモデータをデスクトップ・モバイルで表示しています。`screenshots/` 内の他の元の ARTEX 画面は変更せず、上流に帰属させます。
-
----
-
-<a id="credits"></a>
 ## 謝辞
 
-- **上流**: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) — この派生物の元となる
-  プロジェクトです。元のコードとアーキテクチャは、その作者の成果です。
 - **エージェント SDK**: [`norma`](https://github.com/Autumn-27/norma)。
-- **資産の同期**: [ScopeSentry](https://github.com/Autumn-27/ScopeSentry)。
+- **資産同期**: [ScopeSentry](https://github.com/Autumn-27/ScopeSentry)。
 - **承認詳細 UI**: [AegisHook](https://github.com/RuoJi6/AegisHook)。
-- **参照**: [Cairn](https://github.com/oritera/Cairn)。
-- **上流のコミュニティ**: ARTEX の作者は WeChat の公開アカウント **SecSentry** を運営しています
-  （`screenshots/wx.png` はその QR コードで、上流のアセットとして保持）。ScopeWeaver ではなく、上流プロジェクトの窓口です。
+- **参考**: [Cairn](https://github.com/oritera/Cairn)。
 
 ---
 
-<a id="license-and-disclaimer"></a>
 ## ライセンスと免責事項
 
-> この節は、上流のライセンスと作者の使用制限・免責事項を保持し、
-> ARTEX から忠実に翻訳しています。条件は変更していません。
+AGPL-3.0 ライセンスです（[Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) 基盤、[LICENSE](LICENSE) および [PROVENANCE](docs/ja/PROVENANCE.md) を参照）。
 
-<a id="open-source-license"></a>
 ### オープンソースライセンス
 
 本プロジェクトは **GNU Affero General Public License v3.0（AGPL-3.0）** の下で提供します。全文はリポジトリ直下の [LICENSE](LICENSE) を参照してください。
@@ -651,7 +597,7 @@ ScopeWeaver は、[Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) の上�
 > 下記の「使用制限」と「免責事項」は、追加の条件であり、作者から利用者への重大な声明です。
 > 必ず遵守してください。
 
-**ARTEX は、個人的な学習、ソースコードの研究、ローカルの技術検証のみを目的とします。オンラインのシステムやウェブサイトに実際のテストを行うために使用してはなりません。**
+**ScopeWeaver は、個人的な学習、ソースコードの研究、ローカルの技術検証のみを目的とします。オンラインのシステムやウェブサイトに実際のテストを行うために使用してはなりません。**
 
 <a id="permitted-use"></a>
 ### 許可される利用

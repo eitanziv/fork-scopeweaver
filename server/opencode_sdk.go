@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/locale"
-	"github.com/Autumn-27/artex/opencodesdk"
+	"github.com/cskwork/scopeweaver/agent"
+	"github.com/cskwork/scopeweaver/locale"
+	"github.com/cskwork/scopeweaver/opencodesdk"
 )
 
 func (s *Server) listOpenCodeSDKModels(w http.ResponseWriter, r *http.Request, cfg agent.Config) {
