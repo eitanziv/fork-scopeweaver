@@ -246,8 +246,15 @@ GLM-5.3 一律思考，因此本測量不涵蓋關閉思考的影響。
 **提示詞快取：**
 
 - Claude：planner、worker、main-agent、chat（含 report writer）現在一律標記系統提示詞與其前工具結構可快取。其他含系統提示詞但無邊界的 Anthropic 請求（目標設定、對話／圖摘要、側問準備、核准裁決）會標記完整系統提示詞。低於模型最小可快取長度時，即使標記也不快取。各不同系統提示詞首次寫入以輸入價 1.25× 計費；有效期內後續呼叫依快取價讀取。Worker 提示詞依意圖不同，每個意圖寫一次。標記位置經測試驗證；**真實節省未驗證**，因無 Claude 金鑰。
+- 對於 Anthropic 格式的 Messages 請求，如果標記數量未達上限，系統還會在最後一則訊息中最後一個可快取的內容區塊上加入 `cache_control`，要求設定的供應商暫時快取截至該位置的對話。相容閘道可能忽略此標記。如果對話在重複使用快取前結束，寫入快取可能會增加費用。僅驗證了請求格式。
 - DeepSeek、Kimi、Z.ai 自動快取前綴；DeepSeek／Kimi 文件說明 Anthropic 相容端點忽略區塊標記。OpenAI、Qwen、OpenRouter（DeepSeek Flash）也自動快取相同前綴。
 - 測試確認三種雲端格式中，同一工作階段連續工具回合保持相同系統提示詞與工具結構，僅附加歷史。壓縮、收尾、新解鎖延後工具會變更前綴。自訂提示詞範本若用 `{{.Now}}`，每次執行都改變系統提示詞。
+
+### 請求逾時
+
+在 LLM 的輪替設定中可查看回應標頭與阻塞讀取的等候時限，兩者預設皆為 300 秒。可透過 `SCOPEWEAVER_LLM_HEADER_TIMEOUT_SECONDS` 和 `SCOPEWEAVER_LLM_IDLE_TIMEOUT_SECONDS` 分別設定。將其中一個設為 `0` 可停用該項限制。兩次讀取之間的處理時間不計入等候時間。
+
+伺服器會在記憶體中保留最近八次中斷，重新啟動後清空。紀錄包含時間、設定檔 ID、該次嘗試的總耗時、中斷原因，以及是否嘗試備用設定。備用嘗試仍可能失敗。請求取消與呼叫端期限到期會分別顯示。紀錄不含提示詞、回應、URL 或憑證。
 
 <a id="workers-retries-and-task-settings"></a>
 
@@ -309,7 +316,6 @@ ORDER BY SUM(input_tokens) + SUM(output_tokens) DESC;
 - 供應商無獨立推理數字時記 0，不代表未推理。
 - DeepSeek 搜尋用量欄位未文件化，見[額外呼叫原因](#known-causes-of-extra-calls)。
 - Gemini 尚無範本，需升級 Norma SDK v0.4.4（後續）。
-- Claude 歷史快取（最後訊息標記）需 SDK 支援（後續）。
 - OpenRouter 部分模型僅接受統一 `reasoning.effort`，可能忽略範本 `reasoning_effort`；SDK 目前僅能送後者（後續）。
 
 <a id="native-ollama-local-inference"></a>
@@ -368,6 +374,8 @@ Ollama 文件的預設上下文說明不一致：[FAQ](https://docs.ollama.com/f
 - **核准裁決**：明確裁決設定檔優先，否則優先原始代理／執行實際使用的原生設定檔（含綁定、池、容錯）；雲端或無來源時用目前啟用設定檔。原生裁決預設 **90 秒**、失敗動作 **ask**，已存覆寫優先；使用者核准仍於 300 秒到期並預設拒絕。原生輸出受 decision／comment JSON schema 約束並再次驗證。系統設定成功載入前，表單不得儲存。
 
 <a id="generic-openai-compatible-servers-vllm-lm-studio"></a>
+
+<a id="custom-base-url"></a>
 
 ### 一般 OpenAI 相容伺服器（vLLM、LM Studio）
 
@@ -441,6 +449,7 @@ ScopeWeaver 看不到 Ollama 後續行為。**Ollama 可將請求轉送至雲端
 | `API_KEY` | Anthropic／OpenAI 必填，除非基底明確本機；Ollama 為選用權杖 |
 | `CONTEXT_WINDOW_K`, `MAX_TOKENS`, `KEEP_ALIVE`, `MAX_CONCURRENT` | 上述控制 |
 | `THINKING_TYPE`, `REASONING_EFFORT`, `STREAM` | 既有推理與串流選項 |
+| `HEADER_TIMEOUT_SECONDS`, `IDLE_TIMEOUT_SECONDS` | 等待回應標頭或單次讀取回應本文的逾時秒數。兩項預設值均為 300，設為 `0` 可關閉對應的限制。只有在傳遞第一個事件之前且請求仍有效時，才可嘗試下一個設定檔。 |
 
 政策變數：`SCOPEWEAVER_LOCAL_LLM_ONLY`／`ARTEX_LOCAL_LLM_ONLY`，以及逗號分隔的 `SCOPEWEAVER_LOCAL_LLM_ALLOWED_CIDRS`／`ARTEX_LOCAL_LLM_ALLOWED_CIDRS`。
 

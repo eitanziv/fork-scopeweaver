@@ -220,8 +220,15 @@ A `codex exec` bridge ran the OpenAI template (gpt-6-luna, Responses) through on
 **Prompt caching:**
 
 - Claude: ScopeWeaver now always marks the system prompt, and the tool schemas before it, as cacheable in planner, worker, main-agent and chat sessions (including the report writer). Every other Anthropic-format request with a system prompt and no boundary now marks the whole system prompt: goal setup, conversation and graph summaries, side-question preparation and the approval judge. A prompt shorter than the model's minimum cacheable length is not cached even with a marker. The first use of each distinct system prompt writes the cache at 1.25× the input price; later calls within the cache lifetime read it at the cached price. Worker prompts differ per intent, so each intent writes once. Marker placement is verified by tests; **the live saving is unverified** (no Claude key).
+- Anthropic-format Messages requests also mark the last eligible block of the last message with `cache_control` when a slot is available. This asks the configured provider to cache the conversation prefix temporarily. Compatible gateways may ignore the marker. Cache writes can add cost if the conversation ends before reuse. Only request formatting was tested.
 - DeepSeek, Kimi and Z.ai cache prefixes automatically. DeepSeek and Kimi document that their Anthropic-compatible endpoints ignore block markers. OpenAI, Qwen and OpenRouter (DeepSeek Flash) also cache matching prefixes automatically.
 - Tests confirm that consecutive tool turns in one session keep the same system prompt and tool schemas and only append history, for all three cloud formats. Compaction, wrap-up and newly unlocked deferred tools change the prefix. An edited prompt template that uses `{{.Now}}` changes the system prompt on each run.
+
+### Request timeouts
+
+**LLM → Rotation settings** shows how long a request may wait for response headers or a blocked read. Both limits default to 300 seconds. Use `SCOPEWEAVER_LLM_HEADER_TIMEOUT_SECONDS` and `SCOPEWEAVER_LLM_IDLE_TIMEOUT_SECONDS` to change them. Setting one to `0` disables that limit. Processing between reads does not count as a blocked read.
+
+The server keeps up to eight recent interruptions in memory until restart. Each entry shows the time, profile ID, elapsed time for that attempt, the reason and whether the pool tried a backup. A backup attempt can also fail. Cancellation and caller deadlines are listed separately. This history excludes prompts, responses, URLs and credentials.
 
 ### Workers, retries and task settings
 
@@ -271,7 +278,6 @@ Cache reads are counted from `prompt_tokens_details.cached_tokens`, DeepSeek's t
 - Reasoning is 0 when a provider reports no separate figure; a 0 does not prove the model did not reason.
 - DeepSeek search usage field names are undocumented (see [Known causes of extra calls](#known-causes-of-extra-calls)).
 - Gemini has no template yet; it needs the Norma SDK v0.4.4 upgrade (follow-up).
-- Claude history caching (a marker on the last message) needs SDK support (follow-up).
 - OpenRouter models that honor only the unified `reasoning.effort` may ignore the template's `reasoning_effort`, which is the only form the SDK can send (follow-up).
 
 ## Native Ollama (local inference)
@@ -320,6 +326,8 @@ Raise concurrency only when the server sets `OLLAMA_NUM_PARALLEL` above 1. Ollam
 - **Pre-warm:** before the first inference through a native profile, ScopeWeaver calls `/api/show`, refuses a model that does not declare `tools`, then loads the model with an empty `/api/chat` request using the profile's `num_ctx` and `keep_alive`. Warm-up runs inside the same concurrency slot.
 - **Compaction:** for native Ollama with a window of 64K or less, history compaction triggers at 72% of the window and keeps complete tool call/result pairs. If experimental noa compaction is enabled, this safeguard takes priority for those profiles: noa is skipped and a warning is emitted. At 32K or less, the part of each tool output given to the model is capped at 16,384 **bytes** (16 KiB, measured as the SDK's `len(s)`, not Unicode characters); above 32K through 64K, the cap is 32,768 bytes (32 KiB). The full output is preserved in a spill file referenced from the tool result. Cloud formats keep their existing compaction and noa behavior.
 - **Approval judge:** an explicitly selected judge profile wins. Otherwise the actual native profile used by the originating agent/run is preferred (including binding, pool or failover); cloud or missing origin uses the active profile. For a native judge, the default timeout is **90 s** and the default failure action is **ask**. Saved timeout/failure overrides win; user approval still expires after 300 seconds with deny by default. Native output is constrained to a decision/comment JSON schema and still validated. The settings form cannot save until its server configuration loads successfully.
+
+<a id="custom-base-url"></a>
 
 ### Generic OpenAI-compatible servers (vLLM, LM Studio)
 
@@ -381,6 +389,7 @@ ScopeWeaver cannot see what an Ollama server does next. **Ollama can forward req
 | `API_KEY` | Required for Anthropic/OpenAI formats unless the base URL is explicitly local; optional token for Ollama |
 | `CONTEXT_WINDOW_K`, `MAX_TOKENS`, `KEEP_ALIVE`, `MAX_CONCURRENT` | Controls described above |
 | `THINKING_TYPE`, `REASONING_EFFORT`, `STREAM` | Existing reasoning and streaming options |
+| `HEADER_TIMEOUT_SECONDS`, `IDLE_TIMEOUT_SECONDS` | Seconds to wait for response headers or for a blocked body read. Each defaults to 300. Set either to `0` to disable it. The pool can try another profile only before the first event and while the caller is still active. |
 
 Policy variables: `SCOPEWEAVER_LOCAL_LLM_ONLY` / `ARTEX_LOCAL_LLM_ONLY` and comma-separated `SCOPEWEAVER_LOCAL_LLM_ALLOWED_CIDRS` / `ARTEX_LOCAL_LLM_ALLOWED_CIDRS`.
 

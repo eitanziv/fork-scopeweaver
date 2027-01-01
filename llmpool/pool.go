@@ -10,8 +10,10 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/Autumn-27/norma/llm"
+	"github.com/cskwork/scopeweaver/llmnet"
 )
 
 // Member is one LLM profile in the chain, already built into a provider (wrapped
@@ -83,11 +85,17 @@ func (p *Pool) Stream(ctx context.Context, req llm.CompletionRequest) iter.Seq2[
 	order := p.order(req)
 	return func(yield func(llm.StreamEvent, error) bool) {
 		var lastErr error
+		attemptCtx := context.WithValue(ctx, poolAttempt{}, true)
 		for i, m := range order {
+			start := time.Now()
 			emitted := false
 			var failed error
-			for ev, err := range m.Prov.Stream(ctx, req) {
-				if err != nil && !emitted && shouldFailover(ctx, err) {
+			for ev, err := range m.Prov.Stream(attemptCtx, req) {
+				retry := err != nil && !emitted && shouldFailover(ctx, err)
+				if err != nil {
+					p.health.observe(ctx, m.ID, start, err, retry && i+1 < len(order))
+				}
+				if retry {
 					failed = err
 					break // safe window: nothing reached the caller yet
 				}
@@ -130,13 +138,17 @@ func (p *Pool) Stream(ctx context.Context, req llm.CompletionRequest) iter.Seq2[
 func (p *Pool) Complete(ctx context.Context, req llm.CompletionRequest) (llm.Message, string, llm.Usage, error) {
 	order := p.order(req)
 	var lastErr error
+	attemptCtx := context.WithValue(ctx, poolAttempt{}, true)
 	for i, m := range order {
-		msg, sr, usage, err := m.Prov.Complete(ctx, req)
+		start := time.Now()
+		msg, sr, usage, err := m.Prov.Complete(attemptCtx, req)
 		if err == nil {
 			p.health.Pass(m.ID)
 			return msg, sr, usage, nil
 		}
-		if !shouldFailover(ctx, err) {
+		retry := shouldFailover(ctx, err)
+		p.health.observe(ctx, m.ID, start, err, retry && i+1 < len(order))
+		if !retry {
 			// Non-failover error (e.g. ctx cancel, deterministic 4xx): surface as-is
 			// without tripping health, matching Stream's non-failover path.
 			p.health.Pass(m.ID)
@@ -224,15 +236,25 @@ func statusOf(err error) int {
 
 // shouldFailover reports whether err justifies trying the next profile.
 //
-// Never fails over on context cancellation — that's the user stopping a task or a
-// task-level timeout, and burning a backup key on it would both waste credit and
-// pollute the run's termination diagnosis. Never on 400 either: a malformed or
-// over-long request fails identically everywhere.
+// Never fails over on parent-context cancellation — that's the user stopping a
+// task or a task-level timeout, and burning a backup key on it would both waste
+// credit and pollute the run's termination diagnosis. A header or idle timeout
+// from the shared llmnet transport IS a member fault (a wedged backend): it
+// fails over and counts toward softTripAfter as a soft/transient failure. Only
+// then does the bare DeadlineExceeded/Canceled rule apply — those are budgets
+// (e.g. the harness per-call cap), not a member being sick. Never on 400
+// either: a malformed or over-long request fails identically everywhere.
 func shouldFailover(ctx context.Context, err error) bool {
 	if err == nil {
 		return false
 	}
-	if ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+	if ctx.Err() != nil || errors.Is(err, context.Canceled) {
+		return false
+	}
+	if errors.Is(err, llmnet.ErrHeaderTimeout) || errors.Is(err, llmnet.ErrIdleTimeout) {
+		return true
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
 		return false
 	}
 	switch code := statusOf(err); {
@@ -261,6 +283,13 @@ func isHardFailure(err error) bool {
 
 // trimErr shortens an error for logs/UI — provider bodies can be long.
 func trimErr(err error) string {
+	// Transport errors can be wrapped with URLs and arbitrary response text.
+	if errors.Is(err, llmnet.ErrHeaderTimeout) {
+		return llmnet.ErrHeaderTimeout.Error()
+	}
+	if errors.Is(err, llmnet.ErrIdleTimeout) {
+		return llmnet.ErrIdleTimeout.Error()
+	}
 	s := strings.TrimSpace(strings.ReplaceAll(err.Error(), "\n", " "))
 	if len(s) > 300 {
 		s = s[:300] + "…"

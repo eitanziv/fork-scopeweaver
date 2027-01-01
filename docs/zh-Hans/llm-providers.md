@@ -246,8 +246,15 @@ GLM-5.3 一律思考，因此本测量不涵盖关闭思考的影响。
 **提示词缓存：**
 
 - Claude：planner、worker、main-agent、chat（含 report writer）现在一律标记系统提示词与其前工具结构可缓存。其他含系统提示词但无边界的 Anthropic 请求（目标配置、对话／图摘要、侧问准备、审批裁决）会标记完整系统提示词。低于模型最小可缓存长度时，即使标记也不缓存。各不同系统提示词首次写入以输入价 1.25× 计费；有效期内后续呼叫依缓存价读取。Worker 提示词依意图不同，每个意图写一次。标记位置经测试验证；**真实节省未验证**，因无 Claude 密钥。
+- 对于 Anthropic 格式的 Messages 请求，如果标记数量未达上限，系统还会在最后一条消息中最后一个可缓存的内容块上添加 `cache_control`，请求所配置的提供商临时缓存截至该位置的对话。兼容网关可能忽略此标记。如果对话在缓存复用前结束，写入缓存可能会增加费用。仅验证了请求格式。
 - DeepSeek、Kimi、Z.ai 自动缓存前缀；DeepSeek／Kimi 文件说明 Anthropic 兼容端点忽略区块标记。OpenAI、Qwen、OpenRouter（DeepSeek Flash）也自动缓存相同前缀。
 - 测试确认三种云端格式中，同一会话连续工具回合保持相同系统提示词与工具结构，仅附加历史。压缩、收尾、新解锁延后工具会变更前缀。自定义提示词模板若用 `{{.Now}}`，每次运行都改变系统提示词。
+
+### 请求超时
+
+在 LLM 的轮换设置中可查看响应头和阻塞读取的等待时限，两者默认均为 300 秒。可通过 `SCOPEWEAVER_LLM_HEADER_TIMEOUT_SECONDS` 和 `SCOPEWEAVER_LLM_IDLE_TIMEOUT_SECONDS` 分别设置。将其中一个设为 `0` 可禁用该项限制。两次读取之间的处理时间不计入等待时间。
+
+服务器在内存中保留最近八次中断，重启后清空。记录包含时间、配置 ID、该次尝试的总耗时、中断原因和是否尝试备用配置。备用尝试也可能失败。请求取消和调用方截止时间分别显示。记录不含提示词、响应、URL 或凭据。
 
 <a id="workers-retries-and-task-settings"></a>
 
@@ -309,7 +316,6 @@ ORDER BY SUM(input_tokens) + SUM(output_tokens) DESC;
 - 供应商无独立推理数字时记 0，不代表未推理。
 - DeepSeek 搜寻用量字段未文件化，见[额外呼叫原因](#known-causes-of-extra-calls)。
 - Gemini 尚无模板，需升级 Norma SDK v0.4.4（后续）。
-- Claude 历史缓存（最后消息标记）需 SDK 支持（后续）。
 - OpenRouter 部分模型仅接受统一 `reasoning.effort`，可能忽略模板 `reasoning_effort`；SDK 目前仅能送后者（后续）。
 
 <a id="native-ollama-local-inference"></a>
@@ -368,6 +374,8 @@ Ollama 文件的默认上下文说明不一致：[FAQ](https://docs.ollama.com/f
 - **审批裁决**：明确裁决配置优先，否则优先原始代理／运行实际使用的原生配置（含绑定、池、容错）；云端或无来源时用目前启用配置。原生裁决默认 **90 秒**、失败动作 **ask**，已存覆写优先；用户审批仍于 300 秒到期并默认拒绝。原生输出受 decision／comment JSON schema 约束并再次验证。系统配置成功加载前，表单不得保存。
 
 <a id="generic-openai-compatible-servers-vllm-lm-studio"></a>
+
+<a id="custom-base-url"></a>
 
 ### 一般 OpenAI 兼容服务器（vLLM、LM Studio）
 
@@ -441,6 +449,7 @@ ScopeWeaver 看不到 Ollama 后续行为。**Ollama 可将请求转发至云端
 | `API_KEY` | Anthropic／OpenAI 必填，除非基础明确本地；Ollama 为选用令牌 |
 | `CONTEXT_WINDOW_K`, `MAX_TOKENS`, `KEEP_ALIVE`, `MAX_CONCURRENT` | 上述控制 |
 | `THINKING_TYPE`, `REASONING_EFFORT`, `STREAM` | 既有推理与流式选项 |
+| `HEADER_TIMEOUT_SECONDS`, `IDLE_TIMEOUT_SECONDS` | 等待响应头或单次读取响应正文的超时时间（秒）。两项默认值均为 300，设为 `0` 可关闭相应限制。只有在传递首个事件之前且请求仍有效时，才可尝试下一个配置文件。 |
 
 政策变量：`SCOPEWEAVER_LOCAL_LLM_ONLY`／`ARTEX_LOCAL_LLM_ONLY`，以及逗号分隔的 `SCOPEWEAVER_LOCAL_LLM_ALLOWED_CIDRS`／`ARTEX_LOCAL_LLM_ALLOWED_CIDRS`。
 
